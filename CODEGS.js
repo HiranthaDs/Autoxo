@@ -6,8 +6,8 @@ const SHEET_NAME = "carsale"; // Ensure your sheet tab is named 'carsale'
 function doGet(e) {
   // Read operations don't need a lock to be faster
   try {
-    if (e.parameter.action === "read") {
-      return getSheetData();
+    if (["read", "readPage"].includes(e.parameter.action)) {
+      return getSheetData(e.parameter);
     }
     return ContentService.createTextOutput("Autoxo Admin API is Online.");
   } catch (e) {
@@ -76,24 +76,10 @@ function createEntry(data) {
 
 function updateEntry(data) {
   const sheet = getSheet();
-  const rows = sheet.getDataRange().getValues();
   const idToUpdate = data.id;
-  
-  let rowIndex = -1;
-  let existingRowData = [];
-
-  // Find row by ID (Column index 36 / 37th column)
-  for (let i = 1; i < rows.length; i++) {
-    const row = rows[i];
-    if (row.length > 36 && row[36].toString() === idToUpdate.toString()) {
-      rowIndex = i + 1; // 1-based index
-      existingRowData = row;
-      break;
-    }
-  }
-
-  if (rowIndex === -1) return responseJSON({ status: "error", message: "ID not found for update" });
-
+  const rowIndex = findVehicleRow(sheet, idToUpdate);
+  if (!rowIndex) return responseJSON({ status: "error", message: "ID not found for update" });
+  const existingRowData = sheet.getRange(rowIndex, 1, 1, 37).getValues()[0];
   const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
   
   // Logic: Only upload if new images are sent. Otherwise keep existing (cols 14-33)
@@ -115,26 +101,32 @@ function updateEntry(data) {
   return responseJSON({ status: "success", message: "Vehicle updated successfully!" });
 }
 
-function deleteRow(idToDelete) {
-  const sheet = getSheet();
-  const data = sheet.getDataRange().getValues();
-  
-  for (let i = 1; i < data.length; i++) {
-    const row = data[i];
-    if (row[36].toString() === idToDelete.toString()) {
-      sheet.deleteRow(i + 1);
-      return responseJSON({ status: "success", message: "Deleted successfully" });
-    }
-  }
-  
-  return responseJSON({ status: "error", message: "ID not found" });
+function findVehicleRow(sheet, id) {
+  const last = sheet.getLastRow();
+  if (last < 2 || !id) return null;
+  const cell = sheet.getRange(2, 37, last - 1, 1)
+    .createTextFinder(String(id)).matchEntireCell(true).findNext();
+  return cell ? cell.getRow() : null;
 }
 
-function getSheetData() {
+function deleteRow(idToDelete) {
   const sheet = getSheet();
-  const data = sheet.getDataRange().getValues();
-  const rows = data.slice(1);
-  
+  const row = findVehicleRow(sheet, idToDelete);
+  if (!row) return responseJSON({ status: "error", message: "ID not found" });
+  sheet.deleteRow(row);
+  return responseJSON({ status: "success", message: "Deleted successfully" });
+}
+
+function getSheetData(params) {
+  const sheet = getSheet();
+  const last = sheet.getLastRow();
+  const size = Math.min(50, Math.max(1, parseInt(params.limit, 10) || 24));
+  const pages = Math.max(1, Math.ceil((last - 1) / size));
+  const page = Math.min(pages, Math.max(1, parseInt(params.page, 10) || 1));
+  const end = last - (page - 1) * size;
+  const count = Math.max(0, Math.min(size, end - 1));
+  const rows = count ? sheet.getRange(end - count + 1, 1, count, 37).getValues() : [];
+
   const result = rows.map(r => {
     // Safety pad
     while(r.length <= 36) r.push("");
@@ -151,7 +143,7 @@ function getSheetData() {
   });
   
   result.reverse(); 
-  return responseJSON({ status: "success", data: result });
+  return responseJSON({ status: "success", data: result.filter(car => car.id), page, pages });
 }
 
 // --- UTILS ---

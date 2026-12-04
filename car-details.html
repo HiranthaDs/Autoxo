@@ -2,11 +2,12 @@
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height">
     <meta name="theme-color" content="#FDFBF7">
     
     <title>Vehicle Details | Autoxo Sri Lanka</title>
     
+    <meta name="description" content="View vehicle specifications, photos and availability at Autoxo Motor Cars in Sri Lanka.">
     <!-- Favicon -->
     <link rel="icon" href="autoxo.png" type="image/png">
     <link rel="apple-touch-icon" href="autoxo.png">
@@ -244,6 +245,7 @@
         .footer-col ul li a { color: #888; font-size: 13px; transition: color 0.3s ease; }
         .footer-col ul li a:hover { color: var(--brand-red); }
     </style>
+    <script defer src="december-snow.js"></script>
 </head>
 <body class="antialiased selection:bg-brand-red selection:text-white">
 
@@ -299,7 +301,7 @@
             </button>
             
             <a href="index.html" class="header-logo">
-                <img src="autoxo.png" alt="Autoxo Logo" onerror="this.src='https://placehold.co/200x60/FDFBF7/1d1d1f?text=AUTOXO'">
+                <img src="autoxo.png" alt="Autoxo Logo" onerror="this.onerror=null;this.src='https://placehold.co/200x60/FDFBF7/1d1d1f?text=AUTOXO'">
             </a>
             
             <nav class="header-nav desktop-only" id="headerNav">
@@ -589,9 +591,10 @@
         </div>
     </div>
 
+    <script src="sheet-data.js"></script>
+    <script src="catalog.js"></script>
     <script>
         // Autoxo Main CSV URL
-        const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRGPKKamkASSw_G9ojfqzti7LjdcdESVI1mbEXqiJ24uYvSVkPc6LpgCUfbOZixYy9gGJkvDdQHIHQ8/pub?output=csv';
         
         let currentCar = null;
         let images = [];
@@ -608,45 +611,14 @@
             }
 
             try {
-                const res = await fetch(CSV_URL);
-                if(!res.ok) throw new Error("Failed to fetch sheet");
-                const text = await res.text();
-                const data = parseCSV(text);
-                
-                // Matching logic exactly mirroring index.html slug generation
-                const car = data.find(c => {
-                    const s = `${c.brand}-${c.model}-${c.year}-${c.ID}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                    return s === slug;
-                });
-
+                const car = await Catalog.detail(slug);
                 if (car) loadCar(car);
                 else showError();
 
             } catch (e) {
                 console.error(e);
-                showError();
+                showError(true);
             }
-        }
-
-        // --- Robust CSV Parser ---
-        function parseCSV(csv) {
-            const lines = csv.trim().split('\n');
-            const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
-            const data = [];
-            
-            for(let i=1; i<lines.length; i++) {
-                const line = lines[i].trim();
-                if(!line) continue;
-                const row = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-                const obj = {};
-                headers.forEach((h, index) => {
-                    let val = row[index] || '';
-                    val = val.replace(/^"|"$/g, '').replace(/""/g, '"').trim();
-                    obj[h] = val;
-                });
-                data.push(obj);
-            }
-            return data;
         }
 
         // --- Image Link Transformer ---
@@ -688,7 +660,35 @@
             }
 
             // Header Data
-            document.title = `${car.brand} ${car.model} | Autoxo Sri Lanka`;
+            const name = [car.year, car.brand, car.model, car.grade].filter(Boolean).join(' ');
+            document.title = name + ' | Autoxo Sri Lanka';
+            const url = 'https://www.autoxolk.com/car-details.html?car=' + Catalog.slug(car);
+            const canonical = document.createElement('link');
+            canonical.rel = 'canonical';
+            canonical.href = url;
+            document.head.append(canonical);
+            const summary = [name, car.condition, car.fuel_type, car.transmission, car.availability].filter(Boolean).join(' | ');
+            document.querySelector('meta[name=description]').content = summary + '. Contact Autoxo in Sri Lanka for details.';
+            const vehicle = {
+                '@context': 'https://schema.org', '@type': 'Car', '@id': url + '#vehicle', url,
+                name, brand: car.brand, model: car.model, description: summary
+            };
+            if (car.fuel_type) vehicle.fuelType = car.fuel_type;
+            if (car.transmission) vehicle.vehicleTransmission = car.transmission;
+            if (car.image1) vehicle.image = transformDriveLink(car.image1);
+            const price = Number((car.price || '').replace(/,/g, ''));
+            if (Number.isFinite(price) && price > 0) {
+                vehicle.offers = {'@type': 'Offer', price, priceCurrency: 'LKR', url,
+                    seller: {'@id': 'https://www.autoxolk.com/#organization'}};
+                const status = car.availability?.toLowerCase();
+                if (status === 'available' || status === 'sold') {
+                    vehicle.offers.availability = 'https://schema.org/' + (status === 'sold' ? 'SoldOut' : 'InStock');
+                }
+            }
+            const structured = document.createElement('script');
+            structured.type = 'application/ld+json';
+            structured.textContent = JSON.stringify(vehicle);
+            document.head.append(structured);
             
             document.querySelectorAll('.header-brand').forEach(el => el.textContent = car.brand || 'Vehicle');
             document.querySelectorAll('.header-title').forEach(el => el.textContent = car.model || 'Unknown Model');
@@ -857,7 +857,16 @@
             }
         }
 
-        function showError() {
+        function showError(networkError = false) {
+            if (networkError) {
+                document.querySelector('#error-msg h2').textContent = 'Vehicle details could not load';
+                document.querySelector('#error-msg p').textContent = 'Please refresh to try again.';
+            } else {
+                const robots = document.createElement('meta');
+                robots.name = 'robots';
+                robots.content = 'noindex, follow';
+                document.head.append(robots);
+            }
             const skeleton = document.getElementById('skeleton-loader');
             const loader = document.getElementById('loading-screen');
             const errorMsg = document.getElementById('error-msg');

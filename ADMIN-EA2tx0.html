@@ -112,6 +112,10 @@
         .fade-in { animation: fadeIn 0.4s ease-out forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     </style>
+    <meta name="robots" content="noindex, nofollow">
+    <script defer src="sheet-data.js"></script>
+    <script defer src="catalog.js"></script>
+    <script defer src="admin-inventory.js"></script>
 </head>
 <body class="pb-24 overflow-x-hidden">
 
@@ -636,25 +640,12 @@
                 await processSubmission('create', new FormData(e.target), orderedFiles);
             });
 
+            const inventoryPager = new AdminInventory(DEPLOY_URL, document.getElementById('inventory-list'), rows => {
+                inventoryData = rows;
+                renderInventory(rows);
+            });
             function loadInventory() {
-                const list = document.getElementById('inventory-list');
-                list.innerHTML = '<div class="text-center py-20"><div class="loader-dark border-gray-200 border-t-apple-blue w-8 h-8 mx-auto mb-3"></div><p class="text-gray-400 text-sm">Syncing inventory...</p></div>';
-
-                fetch(`${DEPLOY_URL}?action=read`)
-                .then(res => res.json())
-                .then(json => {
-                    if(json.status === 'success') {
-                        inventoryData = json.data;
-                        if(!inventoryData || inventoryData.length === 0) {
-                            list.innerHTML = '<div class="text-center py-20 text-gray-400">Inventory is empty.</div>';
-                            return;
-                        }
-                        renderInventory(inventoryData);
-                    } else {
-                        list.innerHTML = '<div class="text-center py-20 text-red-500">Error loading data.</div>';
-                    }
-                })
-                .catch(() => list.innerHTML = '<div class="text-center py-20 text-red-500">Connection Failed.</div>');
+                inventoryPager.refresh();
             }
 
             function renderInventory(data) {
@@ -663,7 +654,7 @@
                     <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:shadow-md transition-all manage-card" data-id="${car.id}">
                         <div class="flex items-center gap-4 w-full">
                             <div class="w-20 h-16 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0">
-                                <img src="${car.image1 || ''}" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/100?text=Error'">
+                                <img src="${car.image1 || ''}" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/100?text=Error'">
                             </div>
                             <div class="min-w-0">
                                 <h4 class="font-bold text-apple-dark truncate pr-4">${car.brand} ${car.model}</h4>
@@ -697,9 +688,16 @@
                 });
             }
 
-            function openEditModal(id) {
-                const car = inventoryData.find(c => c.id.toString() === id.toString());
-                if(!car) return;
+            async function openEditModal(id) {
+                const summary = inventoryData.find(c => c.id.toString() === id.toString());
+                if (!summary) return;
+                let car;
+                try {
+                    car = await Catalog.adminDetail(summary);
+                } catch {
+                    showNotification('Could not load vehicle details. Please try again.', true);
+                    return;
+                }
 
                 const form = document.getElementById('editForm');
                 document.getElementById('editId').value = car.id;
