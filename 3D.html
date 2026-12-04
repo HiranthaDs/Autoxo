@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sketchfab Camera Position Grabber</title>
+  <!-- Modern styling via Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <style>
+    /* Custom 3D Viewport Grid Pattern */
+    .viewport-grid {
+      background-color: #0f172a; /* Tailwind slate-900 */
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+      background-position: center center;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+  <div class="max-w-4xl w-full bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200">
+    <!-- Header -->
+    <div class="bg-blue-600 p-6 text-white">
+      <h2 class="text-2xl font-bold flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        Sketchfab Camera Grabber
+      </h2>
+      <p class="text-blue-100 mt-1 text-sm">Load a model and capture its exact camera coordinates</p>
+    </div>
+
+    <!-- Input Section -->
+    <div class="p-6 flex flex-col sm:flex-row gap-4 border-b border-slate-100">
+      <input id="modelInput" type="text" placeholder="Paste Sketchfab model UID or URL here..." class="flex-grow p-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition">
+      <button id="loadModel" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:bg-blue-800 transition font-medium shadow-sm whitespace-nowrap">Load Model</button>
+    </div>
+
+    <!-- Sketchfab Iframe Container with Grid Background -->
+    <div class="w-full aspect-video viewport-grid relative flex items-center justify-center">
+      <p id="iframe-placeholder" class="text-slate-400 font-medium absolute pointer-events-none z-0 bg-slate-900/50 px-4 py-2 rounded-md">Model will appear here</p>
+      <iframe id="api-frame" class="w-full h-full border-0 relative z-10 opacity-0 transition-opacity duration-500"
+        allow="autoplay; fullscreen; xr-spatial-tracking"
+        mozallowfullscreen="true" 
+        webkitallowfullscreen="true">
+      </iframe>
+    </div>
+
+    <!-- Controls & Output Section -->
+    <div class="p-6 bg-slate-50">
+      <button id="getCam" class="px-6 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition font-medium w-full sm:w-auto shadow-sm flex items-center justify-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>
+        Get Camera Position
+      </button>
+
+      <!-- Output Text Area (Hidden by default) -->
+      <div id="outputContainer" class="hidden mt-6 relative">
+        <label class="block text-sm font-semibold text-slate-600 mb-2">Camera Coordinates (JSON):</label>
+        <textarea id="output" class="w-full h-48 p-4 bg-white border border-slate-300 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-inner resize-y" readonly></textarea>
+        
+        <div class="absolute top-10 right-2 flex items-center gap-3">
+          <span id="copyMsg" class="text-teal-600 text-sm font-bold opacity-0 transition-opacity duration-300 bg-teal-50 px-2 py-1 rounded">Copied to clipboard!</span>
+          <button id="copyBtn" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md text-sm font-medium transition shadow-sm flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Alert Modal (Replaces default browser alert) -->
+  <div id="customModal" class="fixed inset-0 bg-slate-900/50 flex items-center justify-center hidden z-50">
+    <div class="bg-white rounded-lg shadow-xl p-6 max-w-sm w-full mx-4 transform transition-all">
+      <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mb-2">Alert</h3>
+      <p id="modalMessage" class="text-slate-600 mb-6">Message goes here.</p>
+      <button id="closeModal" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition font-medium">OK</button>
+    </div>
+  </div>
+
+  <!-- Sketchfab Viewer API -->
+  <script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
+  
+  <script>
+    const iframe = document.getElementById('api-frame');
+    const iframePlaceholder = document.getElementById('iframe-placeholder');
+    let apiInstance = null;
+
+    // Output UI elements
+    const outputContainer = document.getElementById('outputContainer');
+    const outputEl = document.getElementById('output');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyMsg = document.getElementById('copyMsg');
+
+    // Modal UI elements
+    const modal = document.getElementById('customModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMessage = document.getElementById('modalMessage');
+
+    function showModal(title, message) {
+      modalTitle.innerText = title;
+      modalMessage.innerText = message;
+      modal.classList.remove('hidden');
+    }
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      modal.classList.add('hidden');
+    });
+
+    function extractUid(input) {
+      // Matches standard Sketchfab UID pattern
+      let match = input.match(/([a-f0-9]{32})/);
+      return match ? match[1] : input.trim();
+    }
+
+    function loadSketchfabModel(uid) {
+      const client = new Sketchfab(iframe);
+      
+      // Reset iframe visibility for new loads
+      iframe.style.opacity = '0';
+      iframePlaceholder.innerText = "Loading model...";
+
+      client.init(uid, {
+        success: function(api){
+          apiInstance = api;
+          api.start();
+          api.addEventListener('viewerready', function() {
+            console.log('Viewer ready for', uid);
+            iframe.style.opacity = '1'; // Fade in iframe
+          });
+        },
+        error: function() {
+          showModal('Error', 'Sketchfab API error. Ensure the UID/URL is correct and the model is public.');
+          iframePlaceholder.innerText = "Failed to load model.";
+        },
+        autostart: 1,
+        ui_controls: 1,
+        ui_infos: 0,
+        ui_watermark: 0,
+        ui_watermark_link: 0,
+        transparent: 1, /* CHANGED TO 1: Enables the CSS Grid background to show through! */
+        camera: 0,
+        preload: 1
+      });
+    }
+
+    // Load model on button click
+    document.getElementById('loadModel').addEventListener('click', function() {
+      const input = document.getElementById('modelInput').value;
+      if (!input) {
+        showModal("Input Required", "Please paste a model UID or URL first.");
+        return;
+      }
+      const uid = extractUid(input);
+      loadSketchfabModel(uid);
+    });
+
+    // Get camera position
+    document.getElementById('getCam').addEventListener('click', function() {
+      if (!apiInstance) {
+        showModal("Wait a second!", "Please load a model first before attempting to grab the camera position.");
+        return;
+      }
+
+      apiInstance.getCameraLookAt(function(err, camera) {
+        if (err) {
+            showModal("Error", "Failed to retrieve camera data.");
+            return;
+        }
+
+        const data = {
+          pos: [
+            parseFloat(camera.position[0].toFixed(2)),
+            parseFloat(camera.position[1].toFixed(2)),
+            parseFloat(camera.position[2].toFixed(2))
+          ],
+          target: [
+            parseFloat(camera.target[0].toFixed(2)),
+            parseFloat(camera.target[1].toFixed(2)),
+            parseFloat(camera.target[2].toFixed(2))
+          ],
+          duration: 1.6
+        };
+
+        const jsonString = JSON.stringify(data, null, 2);
+        
+        // Show output area and populate text
+        outputEl.value = jsonString;
+        outputContainer.classList.remove('hidden');
+
+        // Automatically copy to clipboard when generated
+        copyToClipboard(jsonString);
+      });
+    });
+
+    // Manual copy button logic
+    copyBtn.addEventListener('click', function() {
+      copyToClipboard(outputEl.value);
+    });
+
+    function copyToClipboard(text) {
+      // Create a temporary textarea to safely use execCommand 
+      // (This is the most reliable method for iFrame/embedded environments)
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      
+      // Hide the textarea from view
+      textArea.style.top = "0";
+      textArea.style.left = "0";
+      textArea.style.position = "fixed";
+      textArea.style.opacity = "0";
+      
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+            // Show success tooltip
+            copyMsg.style.opacity = '1';
+            setTimeout(() => {
+                copyMsg.style.opacity = '0';
+            }, 2500);
+        }
+      } catch (err) {
+        console.error('Fallback copy failed', err);
+        showModal("Copy Error", "Your browser prevented automatic copying. Please select the text and press Ctrl+C.");
+      }
+
+      document.body.removeChild(textArea);
+    }
+  </script>
+</body>
+</html>

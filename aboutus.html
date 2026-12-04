@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FDFBF7">
+    
+    <!-- ADVANCED SEO META TAGS -->
+    <title>About Autoxo | Premium Auto Imports & Vehicle Trading Sri Lanka</title>
+    <meta name="description" content="Learn about Autoxo Sri Lanka, your premier destination for high-end auto imports and vehicle trading. Discover our global sourcing process, showroom details, and connect with us on TikTok and Facebook.">
+    <meta name="keywords" content="about autoxo, autoxo sri lanka, auto imports sri lanka, vehicle trading sri lanka, autoxo showroom, autoxo tiktok, autoxo facebook">
+    <meta name="author" content="Autoxo Sri Lanka">
+    <link rel="canonical" href="https://www.autoxo.lk/aboutus.html">
+
+    <!-- Favicon -->
+    <link rel="icon" href="autoxo.png" type="image/png">
+    <link rel="apple-touch-icon" href="autoxo.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#8F271E',
+                            redHover: '#b03025',
+                            dark: '#1d1d1f', /* Apple dark */
+                            cream: '#FDFBF7', /* Sophisticated light cream */
+                            creamDark: '#F5F3ED',
+                            grayText: '#86868b'
+                        }
+                    },
+                    fontFamily: {
+                        main: ['"Avenir LT Std"', 'sans-serif'],
+                        accent: ['Montserrat', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'premium': '0 20px 40px -15px rgba(0,0,0,0.05)',
+                        'premium-hover': '0 30px 60px -15px rgba(0,0,0,0.1)',
+                        'float': '0 10px 30px rgba(0,0,0,0.03)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* -------------------------------------
+           TYPOGRAPHY & CORE
+        ------------------------------------- */
+        @font-face {
+            font-family: "Avenir LT Std";
+            src: url("https://www.jawayezdimotorcycles.com/cdn/shop/t/42/assets/AvenirLTStd-Roman.otf") format("opentype");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: "Avenir LT Std";
+            src: url("https://www.jawayezdimotorcycles.com/cdn/shop/t/42/assets/AvenirLTStd-Black.otf") format("opentype");
+            font-weight: 750;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        body {
+            font-family: "Avenir LT Std", sans-serif;
+            background-color: #FDFBF7; /* Light Cream Background */
+            color: #1d1d1f;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* -------------------------------------
+           LOADER
+        ------------------------------------- */
+        #loading-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #FDFBF7;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease;
+        }
+        .brand-spinner {
+            width: 50px; height: 50px;
+            border: 4px solid rgba(143,39,30,0.1);
+            border-top-color: #8F271E;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* -------------------------------------
+           LIGHT HEADER NAVIGATION
+        ------------------------------------- */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(253, 251, 247, 0.85);
+            backdrop-filter: blur(20px);
+            padding: 12px 5%;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .header-top { display: flex; justify-content: space-between; align-items: center; width: 100%; position: relative; }
+        .mobile-menu-btn { display: none; background: none; border: none; color: #1d1d1f; cursor: pointer; }
+        .header-logo { display: flex; align-items: center; z-index: 10; }
+        .header-logo img { height: 28px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); } 
+        
+        .header-nav { display: flex; gap: 30px; align-items: center; position: absolute; left: 50%; transform: translateX(-50%); }
+        .header-nav a {
+            font-weight: 750; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
+            color: #86868b; transition: all 0.3s ease; position: relative;
+        }
+        .header-nav a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: #8F271E; transition: width 0.3s ease;
+        }
+        .header-nav a:hover { color: #1d1d1f; }
+        .header-nav a:hover::after { width: 100%; }
+        .header-nav a.active-link { color: #1d1d1f; }
+        .header-nav a.active-link::after { width: 100%; }
+        
+        .header-btn-wrap { display: flex; align-items: center; z-index: 10; }
+        .book-btn {
+            background: #1d1d1f; color: white; padding: 10px 24px; font-weight: 750;
+            text-transform: uppercase; border-radius: 100px; font-size: 12px; transition: all 0.3s ease; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+        }
+        .book-btn:hover { background: #8F271E; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(143,39,30,0.25); }
+
+        .desktop-only { display: block; }
+        .mobile-only { display: none; }
+
+        @media (max-width: 992px) { .header-nav { display: none; } }
+        @media (max-width: 768px) {
+            .site-header { padding: 15px 20px; }
+            .header-top { display: grid; grid-template-columns: 1fr auto 1fr; }
+            .mobile-menu-btn { display: block; justify-self: start; }
+            .header-logo { justify-self: center; }
+            .header-logo img { height: 24px; }
+            .header-btn-wrap { justify-self: end; }
+            .book-btn { font-size: 10px; padding: 8px 14px; }
+            .desktop-only { display: none !important; }
+            .mobile-only { display: block !important; }
+        }
+
+        /* Hide scrollbar for grids */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* -------------------------------------
+           FOOTER
+        ------------------------------------- */
+        .site-footer { background-color: #28292e; color: #ffffff; padding: 60px 5% 30px; border-top: 4px solid #8F271E; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 40px; }
+        .footer-col h4 { font-size: 18px; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; font-family: 'Montserrat', sans-serif; font-weight: 800; color: #ffffff; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-col ul li a { color: #aaa; font-size: 14px; transition: color 0.3s ease; }
+        .footer-col ul li a:hover { color: white; }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-red selection:text-white">
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="flex flex-col items-center gap-6">
+            <div class="brand-spinner"></div>
+            <div class="text-sm font-bold tracking-[0.3em] text-brand-dark uppercase font-accent">AUTOXO</div>
+        </div>
+    </div>
+
+    <!-- Modern Light Mobile Menu Drawer -->
+    <div id="advanced-mobile-menu" class="fixed inset-0 bg-[#FDFBF7]/98 backdrop-blur-3xl z-[200] transform -translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] flex flex-col overflow-y-auto">
+        <div class="flex justify-end p-6">
+            <button id="close-mobile-menu" class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-dark hover:bg-brand-red hover:text-white transition-colors shadow-sm active:scale-95"><i class='bx bx-x text-3xl'></i></button>
+        </div>
+        
+        <nav class="flex flex-col gap-8 px-8 mt-4">
+            <a href="index.html" class="text-3xl md:text-4xl font-accent font-black text-gray-400 mobile-link hover:text-brand-dark transition-colors flex items-center justify-between group">
+                Home <i class='bx bx-chevron-right text-gray-300 group-hover:text-brand-red transition-colors transform group-hover:translate-x-2'></i>
+            </a>
+            <a href="index.html#vehicles" class="text-3xl md:text-4xl font-accent font-black text-gray-400 mobile-link hover:text-brand-dark transition-colors flex items-center justify-between group">
+                Inventory <i class='bx bx-chevron-right text-gray-300 group-hover:text-brand-red transition-colors transform group-hover:translate-x-2'></i>
+            </a>
+            <a href="aboutus.html" class="text-3xl md:text-4xl font-accent font-black text-brand-dark mobile-link transition-colors flex items-center justify-between">
+                About Us <i class='bx bx-chevron-right text-brand-red'></i>
+            </a>
+            <a href="import-car.html" class="text-3xl md:text-4xl font-accent font-black text-gray-400 mobile-link hover:text-brand-dark transition-colors flex items-center justify-between group">
+                Import Service <i class='bx bx-chevron-right text-gray-300 group-hover:text-brand-red transition-colors transform group-hover:translate-x-2'></i>
+            </a>
+        </nav>
+
+        <div class="mt-auto p-8">
+            <div class="flex flex-col gap-4">
+                <a href="tel:0770304276" class="flex items-center gap-4 text-brand-dark bg-white border border-gray-100 p-4 rounded-2xl shadow-sm active:scale-95 transition-transform">
+                    <div class="w-12 h-12 rounded-full bg-brand-red/10 flex items-center justify-center text-brand-red"><i class='bx bx-phone text-2xl'></i></div>
+                    <div>
+                        <span class="block text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-0.5">Call Showroom</span>
+                        <span class="font-black text-lg tracking-wide">077 030 4276</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHT HEADER -->
+    <header class="site-header">
+        <div class="header-top">
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>
+            </button>
+            
+            <a href="index.html" class="header-logo">
+                <img src="autoxo.png" alt="Autoxo Logo" onerror="this.src='https://placehold.co/200x60/FDFBF7/1d1d1f?text=AUTOXO'">
+            </a>
+            
+            <nav class="header-nav desktop-only" id="headerNav">
+                <a href="index.html">Home</a>
+                <span class="nav-separator">|</span>
+                <a href="index.html#vehicles">Inventory</a>
+                <span class="nav-separator">|</span>
+                <a href="aboutus.html" class="active-link">About Us</a>
+                <span class="nav-separator">|</span>
+                <a href="import-car.html">Import Service</a>
+            </nav>
+            
+            <div class="header-btn-wrap desktop-only">
+                <a href="contactus.html" class="book-btn" style="text-decoration: none;">Contact Us</a>
+            </div>
+            
+            <div class="header-btn-wrap mobile-only">
+                 <a href="contactus.html" class="book-btn" style="text-decoration: none;">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <main role="main">
+        
+        <!-- ADVANCED HERO SECTION -->
+        <section class="relative pt-24 pb-16 md:pt-32 md:pb-24 bg-brand-cream overflow-hidden">
+            <!-- Decorative Elements -->
+            <div class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-brand-red/5 rounded-full blur-[100px] pointer-events-none"></div>
+            <div class="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-gray-300/30 rounded-full blur-[80px] pointer-events-none"></div>
+            
+            <div class="max-w-[1200px] mx-auto px-5 lg:px-8 relative z-10 flex flex-col items-center text-center">
+                <span class="inline-block py-1.5 px-4 rounded-full bg-white border border-gray-200 text-brand-red text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] mb-6 shadow-sm">
+                    The Autoxo Legacy
+                </span>
+                <h1 class="text-4xl sm:text-6xl md:text-[5.5rem] font-black text-brand-dark font-accent uppercase tracking-tighter mb-6 leading-[0.95]">
+                    Driven By Passion.<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-red to-[#ff4d4d]">Defined By Trust.</span>
+                </h1>
+                <p class="text-brand-grayText text-base md:text-xl max-w-3xl mx-auto leading-relaxed font-medium">
+                    Autoxo is Sri Lanka’s premier automotive destination. We are setting the gold standard for premium vehicle trading and seamless global auto sourcing.
+                </p>
+                
+                <!-- Hero Image Showcase -->
+                <div class="w-full mt-16 relative rounded-[2rem] md:rounded-[3rem] overflow-hidden shadow-2xl bg-white border-4 border-white">
+                    <div class="aspect-[16/9] md:aspect-[21/9] w-full relative">
+                        <img src="kia/autoxo.jpg" alt="Autoxo Showroom Vehicles" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/1920x800/e2e8f0/64748b?text=Autoxo+Showroom'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WHO WE ARE & THE GAYUKI CONNECTION -->
+        <section class="py-16 md:py-24 bg-white relative z-20">
+            <div class="max-w-[1200px] mx-auto px-5 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
+                    
+                    <!-- Left: Content -->
+                    <div>
+                        <span class="text-brand-red font-extrabold uppercase tracking-[3px] text-[10px] mb-3 block">Company Profile</span>
+                        <h2 class="text-3xl md:text-5xl font-black text-brand-dark uppercase font-accent mb-6 leading-[1.1] tracking-tight">More Than Just<br>A Dealership.</h2>
+                        
+                        <div class="space-y-6 text-brand-grayText text-sm md:text-base leading-relaxed font-medium">
+                            <p>
+                                Founded to bridge the gap between global automotive excellence and Sri Lankan enthusiasts, <strong class="text-brand-dark">Autoxo Motor Cars (Pvt) Ltd</strong> has rapidly grown into a trusted authority in premium vehicle imports.
+                            </p>
+                            <p>
+                                We operate with a legacy of business integrity, financial stability, and an unwavering commitment to customer satisfaction, ensuring a premium experience at every touchpoint. 
+                            </p>
+                            <p>
+                                Whether you are searching for the latest highly-efficient Japanese hybrids, robust European SUVs, or seeking to import a rare configuration straight from the auction houses of Japan, our dedicated team ensures an experience that is transparent, seamless, and absolutely hassle-free.
+                            </p>
+                        </div>
+
+                        <div class="mt-10 flex items-center gap-6">
+                            <div class="flex -space-x-4">
+                                <img class="w-12 h-12 rounded-full border-2 border-white shadow-sm object-cover" src="https://ui-avatars.com/api/?name=Sales+Expert&background=8F271E&color=fff" alt="Team Member">
+                                <img class="w-12 h-12 rounded-full border-2 border-white shadow-sm object-cover" src="https://ui-avatars.com/api/?name=Import+Agent&background=28292e&color=fff" alt="Team Member">
+                                <div class="w-12 h-12 rounded-full border-2 border-white shadow-sm bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500">+15</div>
+                            </div>
+                            <p class="text-xs font-bold text-brand-dark uppercase tracking-widest">Expert Automotive<br><span class="text-brand-grayText font-medium">Professionals</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Modern Bento Stats -->
+                    <div class="grid grid-cols-2 gap-4 md:gap-6">
+                        <div class="bg-brand-cream border border-gray-200 p-8 rounded-3xl text-center flex flex-col justify-center min-h-[200px] shadow-float hover:-translate-y-2 transition-transform duration-300">
+                            <i class='bx bx-trophy text-4xl text-brand-red mb-3 opacity-80'></i>
+                            <span class="text-4xl md:text-5xl font-black text-brand-dark font-accent mb-2">2020</span>
+                            <span class="text-brand-grayText text-[10px] font-extrabold uppercase tracking-widest">Year Established</span>
+                        </div>
+                        <div class="bg-white border border-gray-200 p-8 rounded-3xl text-center flex flex-col justify-center min-h-[200px] shadow-float hover:-translate-y-2 transition-transform duration-300 translate-y-6">
+                            <i class='bx bx-car text-4xl text-brand-dark mb-3 opacity-80'></i>
+                            <span class="text-4xl md:text-5xl font-black text-brand-dark font-accent mb-2">1K+</span>
+                            <span class="text-brand-grayText text-[10px] font-extrabold uppercase tracking-widest">Vehicles Delivered</span>
+                        </div>
+                        <div class="bg-white border border-gray-200 p-8 rounded-3xl text-center flex flex-col justify-center min-h-[200px] shadow-float hover:-translate-y-2 transition-transform duration-300">
+                            <i class='bx bx-check-shield text-4xl text-brand-dark mb-3 opacity-80'></i>
+                            <span class="text-4xl md:text-5xl font-black text-brand-dark font-accent mb-2">100%</span>
+                            <span class="text-brand-grayText text-[10px] font-extrabold uppercase tracking-widest">Transparent Pricing</span>
+                        </div>
+                        <div class="bg-brand-dark border border-gray-800 p-8 rounded-3xl text-center flex flex-col justify-center min-h-[200px] shadow-float hover:-translate-y-2 transition-transform duration-300 translate-y-6">
+                            <i class='bx bx-support text-4xl text-brand-red mb-3'></i>
+                            <span class="text-4xl md:text-5xl font-black text-white font-accent mb-2">24/7</span>
+                            <span class="text-gray-400 text-[10px] font-extrabold uppercase tracking-widest">Client Support</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- PREMIUM SERVICES SECTION -->
+        <section class="py-20 md:py-32 bg-white relative border-t border-gray-100">
+            <div class="max-w-[1200px] mx-auto px-5 lg:px-8">
+                <div class="text-center mb-16 md:mb-20">
+                    <span class="text-brand-red font-extrabold uppercase tracking-[3px] text-[10px] mb-3 block">What We Do</span>
+                    <h2 class="text-3xl md:text-5xl font-black text-brand-dark font-accent uppercase tracking-tight">Our Core Services</h2>
+                    <p class="text-brand-grayText text-sm md:text-base mt-4 max-w-2xl mx-auto font-medium">Delivering end-to-end automotive solutions tailored to your unique lifestyle and requirements.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                    <!-- Service 1 -->
+                    <div class="bg-brand-cream border border-gray-200 p-8 md:p-10 rounded-3xl hover:shadow-premium transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-brand-red text-2xl mb-6 shadow-sm group-hover:scale-110 transition-transform">
+                            <i class='bx bx-globe'></i>
+                        </div>
+                        <h3 class="text-xl font-black text-brand-dark font-accent uppercase mb-3">Direct Vehicle Imports</h3>
+                        <p class="text-brand-grayText text-sm leading-relaxed mb-6">Seamless, transparent sourcing of premium vehicles from Japan, the UK, and Australia. We handle auctions, bidding, shipping, and local customs.</p>
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-2 text-xs font-bold text-brand-dark"><i class='bx bx-check text-brand-red text-lg'></i> Authentic Auction Sheets</li>
+                            <li class="flex items-center gap-2 text-xs font-bold text-brand-dark"><i class='bx bx-check text-brand-red text-lg'></i> JAAI/JEVIC Certification</li>
+                        </ul>
+                    </div>
+
+                    <!-- Service 2 -->
+                    <div class="bg-brand-cream border border-gray-200 p-8 md:p-10 rounded-3xl hover:shadow-premium transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-brand-red text-2xl mb-6 shadow-sm group-hover:scale-110 transition-transform">
+                            <i class='bx bx-refresh'></i>
+                        </div>
+                        <h3 class="text-xl font-black text-brand-dark font-accent uppercase mb-3">Vehicle Trade-Ins</h3>
+                        <p class="text-brand-grayText text-sm leading-relaxed mb-6">Upgrade your ride effortlessly. We offer highly competitive, data-driven market valuations for your current vehicle against any brand-new import.</p>
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-2 text-xs font-bold text-brand-dark"><i class='bx bx-check text-brand-red text-lg'></i> Fair Market Valuations</li>
+                            <li class="flex items-center gap-2 text-xs font-bold text-brand-dark"><i class='bx bx-check text-brand-red text-lg'></i> Instant Exchange Approvals</li>
+                        </ul>
+                    </div>
+
+                    <!-- Service 3 -->
+                    <div class="bg-brand-cream border border-gray-200 p-8 md:p-10 rounded-3xl hover:shadow-premium transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-brand-red text-2xl mb-6 shadow-sm group-hover:scale-110 transition-transform">
+                            <i class='bx bx-shield-quarter'></i>
+                        </div>
+                        <h3 class="text-xl font-black text-brand-dark font-accent uppercase mb-3">RMV & Documentation</h3>
+                        <p class="text-brand-grayText text-sm leading-relaxed mb-6">Avoid the bureaucracy. Our specialized team takes care of all RMV registrations, leasing arrangements, and comprehensive insurance setups.</p>
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-2 text-xs font-bold text-brand-dark"><i class='bx bx-check text-brand-red text-lg'></i> VIP RMV Processing</li>
+                            <li class="flex items-center gap-2 text-xs font-bold text-brand-dark"><i class='bx bx-check text-brand-red text-lg'></i> Fast Leasing Facilitation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADVANCED IMPORT SECTION (Light Mode Variant) -->
+        <section class="py-20 md:py-32 bg-brand-creamDark relative border-y border-gray-200">
+            <div class="max-w-[1200px] mx-auto px-5 lg:px-8">
+                <div class="text-center mb-16 md:mb-20">
+                    <span class="text-brand-red font-extrabold uppercase tracking-[3px] text-[10px] mb-3 block">Bypass Local Limits</span>
+                    <h2 class="text-3xl md:text-5xl font-black text-brand-dark font-accent uppercase tracking-tight">The Global Import Process</h2>
+                    <p class="text-brand-grayText text-sm md:text-base mt-4 max-w-2xl mx-auto font-medium">We bring the world's best vehicles directly to you from Japan, UK, and Australia with a completely managed, hands-off experience.</p>
+                </div>
+
+                <!-- Horizontal Scrollable/Grid Process Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    <!-- Step 1 -->
+                    <div class="bg-white border border-gray-100 p-8 rounded-3xl relative shadow-premium hover:shadow-premium-hover transition-all duration-300 group">
+                        <div class="text-7xl font-black text-gray-100 absolute top-4 right-4 pointer-events-none transition-transform group-hover:scale-110 group-hover:text-brand-red/5 font-accent">01</div>
+                        <div class="w-14 h-14 bg-brand-creamDark rounded-2xl flex items-center justify-center text-brand-red text-2xl mb-8 border border-gray-200 shadow-sm group-hover:bg-brand-red group-hover:text-white transition-colors">
+                            <i class='bx bx-conversation'></i>
+                        </div>
+                        <h4 class="text-brand-dark font-black text-lg uppercase tracking-wide mb-3 font-accent">Consultation</h4>
+                        <p class="text-brand-grayText text-xs leading-relaxed font-medium">We sit down with you to understand your exact requirements, preferred specifications, grade, and budget to find the perfect match.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-white border border-gray-100 p-8 rounded-3xl relative shadow-premium hover:shadow-premium-hover transition-all duration-300 group">
+                        <div class="text-7xl font-black text-gray-100 absolute top-4 right-4 pointer-events-none transition-transform group-hover:scale-110 group-hover:text-brand-red/5 font-accent">02</div>
+                        <div class="w-14 h-14 bg-brand-creamDark rounded-2xl flex items-center justify-center text-brand-red text-2xl mb-8 border border-gray-200 shadow-sm group-hover:bg-brand-red group-hover:text-white transition-colors">
+                            <i class='bx bx-search-alt'></i>
+                        </div>
+                        <h4 class="text-brand-dark font-black text-lg uppercase tracking-wide mb-3 font-accent">Global Sourcing</h4>
+                        <p class="text-brand-grayText text-xs leading-relaxed font-medium">Our agents access live global auctions and private dealer networks to secure your vehicle. We meticulously verify all auction sheets and histories.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-white border border-gray-100 p-8 rounded-3xl relative shadow-premium hover:shadow-premium-hover transition-all duration-300 group">
+                        <div class="text-7xl font-black text-gray-100 absolute top-4 right-4 pointer-events-none transition-transform group-hover:scale-110 group-hover:text-brand-red/5 font-accent">03</div>
+                        <div class="w-14 h-14 bg-brand-creamDark rounded-2xl flex items-center justify-center text-brand-red text-2xl mb-8 border border-gray-200 shadow-sm group-hover:bg-brand-red group-hover:text-white transition-colors">
+                            <i class='bx bx-receipt'></i>
+                        </div>
+                        <h4 class="text-brand-dark font-black text-lg uppercase tracking-wide mb-3 font-accent">Shipping & Clearing</h4>
+                        <p class="text-brand-grayText text-xs leading-relaxed font-medium">We handle 100% of the complex logistics. From sea freight to local customs clearing and taxation, all provided at a fully transparent price.</p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="bg-white border border-gray-100 p-8 rounded-3xl relative shadow-premium hover:shadow-premium-hover transition-all duration-300 group">
+                        <div class="text-7xl font-black text-gray-100 absolute top-4 right-4 pointer-events-none transition-transform group-hover:scale-110 group-hover:text-brand-red/5 font-accent">04</div>
+                        <div class="w-14 h-14 bg-brand-creamDark rounded-2xl flex items-center justify-center text-brand-red text-2xl mb-8 border border-gray-200 shadow-sm group-hover:bg-brand-red group-hover:text-white transition-colors">
+                            <i class='bx bx-key'></i>
+                        </div>
+                        <h4 class="text-brand-dark font-black text-lg uppercase tracking-wide mb-3 font-accent">Doorstep Delivery</h4>
+                        <p class="text-brand-grayText text-xs leading-relaxed font-medium">Your brand new or premium imported vehicle is polished, registered, and delivered directly to your hands, ready to drive.</p>
+                    </div>
+
+                </div>
+                
+                <div class="mt-16 text-center">
+                    <a href="import-car.html" class="inline-flex items-center gap-3 bg-brand-dark text-white px-8 py-4 font-bold uppercase text-xs tracking-widest hover:bg-brand-red transition-all rounded-full shadow-xl hover:shadow-brand-red/30 active:scale-95 group">
+                        Start Your Import Inquiry <i class='bx bx-right-arrow-alt text-xl group-hover:translate-x-1 transition-transform'></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODERN SOCIAL & CONTACT HUB -->
+        <section class="py-16 md:py-24 bg-white">
+            <div class="max-w-[1200px] mx-auto px-5 lg:px-8">
+                
+                <div class="mb-12">
+                    <h2 class="text-3xl md:text-4xl font-black text-brand-dark font-accent uppercase tracking-tight">Connect With Us</h2>
+                    <p class="text-brand-grayText text-sm mt-2">Join the Autoxo community across our social platforms or visit our headquarters.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Social Media Bento Grid (Takes 7 cols) -->
+                    <div class="lg:col-span-7 grid grid-cols-2 gap-4 md:gap-6">
+                        
+                        <!-- TikTok Card -->
+                        <a href="https://www.tiktok.com/@autoxomotortrading" target="_blank" class="bg-[#FAFAFA] border border-gray-100 p-6 md:p-8 rounded-[2rem] flex flex-col items-center justify-center text-center hover:bg-black hover:text-white hover:border-black transition-all duration-300 group shadow-sm">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4 group-hover:scale-110 transition-transform duration-300 group-hover:bg-gray-800">
+                                <i class='bx bxl-tiktok text-3xl text-black group-hover:text-white'></i>
+                            </div>
+                            <h3 class="font-bold text-sm md:text-base uppercase tracking-wider mb-2 font-accent text-brand-dark group-hover:text-white">TikTok</h3>
+                            <p class="text-brand-grayText text-[10px] md:text-xs font-medium group-hover:text-gray-300">Watch inventory drops & reviews.</p>
+                        </a>
+
+                        <!-- Facebook Card -->
+                        <a href="https://www.facebook.com/autoxosrilanka/" target="_blank" class="bg-[#FAFAFA] border border-gray-100 p-6 md:p-8 rounded-[2rem] flex flex-col items-center justify-center text-center hover:bg-[#1877F2] hover:text-white hover:border-[#1877F2] transition-all duration-300 group shadow-sm">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4 group-hover:scale-110 transition-transform duration-300 group-hover:bg-blue-600">
+                                <i class='bx bxl-facebook-square text-3xl text-[#1877F2] group-hover:text-white'></i>
+                            </div>
+                            <h3 class="font-bold text-sm md:text-base uppercase tracking-wider mb-2 font-accent text-brand-dark group-hover:text-white">Facebook</h3>
+                            <p class="text-brand-grayText text-[10px] md:text-xs font-medium group-hover:text-blue-100">Join our active community.</p>
+                        </a>
+
+                        <!-- Instagram Card -->
+                        <a href="https://www.instagram.com/autoxo_motor_trading/" target="_blank" class="bg-[#FAFAFA] border border-gray-100 p-6 md:p-8 rounded-[2rem] flex flex-col items-center justify-center text-center hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#e6683c] hover:to-[#bc1888] hover:text-white hover:border-transparent transition-all duration-300 group shadow-sm sm:col-span-2 md:col-span-1">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4 group-hover:scale-110 transition-transform duration-300 group-hover:bg-white/20">
+                                <i class='bx bxl-instagram text-3xl text-[#E4405F] group-hover:text-white'></i>
+                            </div>
+                            <h3 class="font-bold text-sm md:text-base uppercase tracking-wider mb-2 font-accent text-brand-dark group-hover:text-white">Instagram</h3>
+                            <p class="text-brand-grayText text-[10px] md:text-xs font-medium group-hover:text-pink-100">Premium vehicle galleries.</p>
+                        </a>
+
+                        <!-- WhatsApp Card -->
+                        <a href="https://wa.me/94770304276" target="_blank" class="bg-[#FAFAFA] border border-gray-100 p-6 md:p-8 rounded-[2rem] flex flex-col items-center justify-center text-center hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-all duration-300 group shadow-sm sm:col-span-2 md:col-span-1">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4 group-hover:scale-110 transition-transform duration-300 group-hover:bg-green-600">
+                                <i class='bx bxl-whatsapp text-3xl text-[#25D366] group-hover:text-white'></i>
+                            </div>
+                            <h3 class="font-bold text-sm md:text-base uppercase tracking-wider mb-2 font-accent text-brand-dark group-hover:text-white">WhatsApp</h3>
+                            <p class="text-brand-grayText text-[10px] md:text-xs font-medium group-hover:text-green-100">Instant inquiries & quotes.</p>
+                        </a>
+
+                    </div>
+
+                    <!-- Right: Showroom Details (Takes 5 cols) -->
+                    <div class="lg:col-span-5 bg-brand-dark border border-gray-800 p-8 md:p-10 rounded-[2.5rem] flex flex-col relative overflow-hidden group shadow-2xl">
+                        <!-- Decorative bg -->
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-bl-full -mr-10 -mt-10 pointer-events-none"></div>
+
+                        <span class="text-white/50 font-extrabold uppercase tracking-[2px] text-[10px] mb-2 block relative z-10">Headquarters</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-white font-accent uppercase tracking-tight mb-8 relative z-10">Our Showroom</h2>
+                        
+                        <div class="space-y-6 relative z-10">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-brand-red/20 flex items-center justify-center text-brand-red shrink-0 border border-brand-red/30">
+                                    <i class='bx bx-map text-xl'></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold text-xs uppercase tracking-widest mb-1">Address</h4>
+                                    <p class="text-gray-400 text-sm leading-relaxed">No 225 Colombo road,<br>Raththanapitiya, Boralesgamuwa,<br>Sri Lanka</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-brand-red/20 flex items-center justify-center text-brand-red shrink-0 border border-brand-red/30">
+                                    <i class='bx bx-phone-call text-xl'></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold text-xs uppercase tracking-widest mb-1">Direct Line</h4>
+                                    <a href="tel:0770304276" class="text-gray-300 hover:text-white text-sm font-medium transition-colors">077 030 4276</a>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-brand-red/20 flex items-center justify-center text-brand-red shrink-0 border border-brand-red/30">
+                                    <i class='bx bx-envelope text-xl'></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold text-xs uppercase tracking-widest mb-1">Email</h4>
+                                    <a href="mailto:autoxo.srilanka@gmail.com" class="text-gray-300 hover:text-white text-sm font-medium transition-colors">autoxo.srilanka@gmail.com</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-10 pt-8 border-t border-white/10 relative z-10">
+                            <a href="contactus.html" class="flex items-center justify-between w-full bg-white text-brand-dark px-6 py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-gray-200 transition-colors active:scale-95">
+                                View Map & Directions <i class='bx bx-navigation text-lg'></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Autoxo</h4>
+                <ul>
+                    <li><a href="aboutus.html">About Us</a></li>
+                    <li><a href="index.html#vehicles">Vehicle Collection</a></li>
+                    <li><a href="import-car.html">Import Process</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <ul>
+                    <li class="flex items-start gap-2 text-gray-400"><i class='bx bx-map text-white mt-1'></i> <span>No 225 Colombo road, Raththanapitiya,<br>Boralesgamuwa, Sri Lanka</span></li>
+                    <li class="flex items-center gap-2 text-gray-400 mt-2"><i class='bx bx-phone text-white'></i> <a href="tel:0770304276">077 030 4276</a></li>
+                    <li class="flex items-center gap-2 text-gray-400 mt-2"><i class='bx bx-envelope text-white'></i> <a href="mailto:autoxo.srilanka@gmail.com">autoxo.srilanka@gmail.com</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="import-car.html">Logistics</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Find Us</h4>
+                <div class="w-full h-32 rounded-xl bg-gray-800 overflow-hidden mt-2 border border-gray-700">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5602.218438209509!2d79.89624121543136!3d6.846575387674325!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae25b78edbffacf%3A0xf5a7488e03d6b740!2sAutoxo%20Motor%20Cars%20(Pvt)%20Ltd!5e0!3m2!1sen!2slk!4v1773115147377!5m2!1sen!2slk" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Web Developer Footer -->
+        <div class="max-w-[1200px] mx-auto mt-10 pt-8 border-t border-white/10 flex flex-col items-center justify-center text-center pb-6">
+            <div class="flex flex-col items-center gap-4">
+                <p class="text-gray-500 text-[11px] tracking-wide">© 2026, Autoxo. All Rights Reserved.</p>
+                <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-2">
+                    <div class="flex items-center gap-2">
+                        <img src="hich.png" alt="Hich Web Logo" class="w-10 h-10 object-contain drop-shadow-md" onerror="this.style.display='none'">
+                        <span class="text-[12px] text-gray-400 font-medium">Website design and developed by <strong class="text-white">Hich Web</strong></span>
+                    </div>
+                    <div class="hidden sm:block w-1 h-1 rounded-full bg-gray-600"></div>
+                    <div class="flex items-center gap-3 text-[13px] text-gray-400 font-medium">
+                        <a href="https://www.hich.it.com" target="_blank" class="hover:text-white transition-colors">www.hich.it.com</a>
+                        <span class="w-1 h-1 rounded-full bg-gray-600"></span>
+                        <a href="tel:0714112113" class="hover:text-white transition-colors">071 411 2113</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/94770304276" target="_blank" class="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white w-14 h-14 rounded-full shadow-lg hover:scale-110 transition-transform duration-300 flex items-center justify-center group">
+        <i class='bx bxl-whatsapp text-3xl'></i>
+    </a>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Remove Loader
+            const loadingScreen = document.getElementById('loading-screen');
+            if (loadingScreen) {
+                setTimeout(() => {
+                    loadingScreen.classList.add('opacity-0', 'pointer-events-none');
+                    setTimeout(() => loadingScreen.classList.add('hidden'), 500);
+                }, 600);
+            }
+
+            // Mobile Menu Logic
+            const menuBtn = document.getElementById('mobileMenuBtn');
+            const advMenu = document.getElementById('advanced-mobile-menu');
+            const closeMenuBtn = document.getElementById('close-mobile-menu');
+            
+            if(menuBtn && advMenu) {
+                menuBtn.addEventListener('click', () => {
+                    advMenu.classList.remove('-translate-x-full');
+                    document.body.style.overflow = 'hidden';
+                });
+            }
+            if(closeMenuBtn && advMenu) {
+                closeMenuBtn.addEventListener('click', () => {
+                    advMenu.classList.add('-translate-x-full');
+                    document.body.style.overflow = '';
+                });
+            }
+            
+            // Header Scroll Effect
+            const header = document.querySelector('.site-header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 20) {
+                    header.style.background = 'rgba(253, 251, 247, 0.95)';
+                    header.style.boxShadow = '0 4px 20px rgba(0,0,0,0.05)';
+                } else {
+                    header.style.background = 'rgba(253, 251, 247, 0.85)';
+                    header.style.boxShadow = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

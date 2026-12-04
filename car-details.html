@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FDFBF7">
+    
+    <title>Vehicle Details | Autoxo Sri Lanka</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="autoxo.png" type="image/png">
+    <link rel="apple-touch-icon" href="autoxo.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Configuration integrated with Target UI Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#8F271E',
+                            redHover: '#b03025',
+                            dark: '#1d1d1f', /* Apple dark */
+                            cream: '#FDFBF7', /* Sophisticated light cream */
+                            grayText: '#86868b'
+                        },
+                        text: {
+                            light: '#ffffff',
+                            dark: '#2b2b2b'
+                        }
+                    },
+                    fontFamily: {
+                        main: ['"Avenir LT Std"', 'sans-serif'],
+                        accent: ['Montserrat', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'premium': '0 20px 40px -15px rgba(0,0,0,0.05)',
+                        'float': '0 10px 30px rgba(0,0,0,0.03)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* -------------------------------------
+           TYPOGRAPHY & CORE
+        ------------------------------------- */
+        @font-face {
+            font-family: "Avenir LT Std";
+            src: url("https://www.jawayezdimotorcycles.com/cdn/shop/t/42/assets/AvenirLTStd-Roman.otf") format("opentype");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: "Avenir LT Std";
+            src: url("https://www.jawayezdimotorcycles.com/cdn/shop/t/42/assets/AvenirLTStd-Black.otf") format("opentype");
+            font-weight: 750;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --brand-red: #8F271E;
+            --brand-dark: #1d1d1f;
+            --brand-cream: #FDFBF7;
+            --text-light: #ffffff;
+            --text-dark: #1d1d1f;
+            --font-main: "Avenir LT Std", sans-serif;
+            --font-accent: "Montserrat", sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--brand-cream);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* -------------------------------------
+           ADVANCED SKELETON LOADERS
+        ------------------------------------- */
+        .skeleton-light {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: skeletonLoading 1.5s infinite linear;
+        }
+        @keyframes skeletonLoading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* -------------------------------------
+           LOADER
+        ------------------------------------- */
+        #loading-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: var(--brand-cream);
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease;
+        }
+        .brand-spinner {
+            width: 50px; height: 50px;
+            border: 4px solid rgba(143,39,30,0.1);
+            border-top-color: var(--brand-red);
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.6, 0.2, 0.4, 0.8) infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* -------------------------------------
+           LIGHT HEADER NAVIGATION
+        ------------------------------------- */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(253, 251, 247, 0.85);
+            backdrop-filter: blur(20px);
+            padding: 12px 5%;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .mobile-menu-btn { display: none; background: none; border: none; color: var(--brand-dark); cursor: pointer; }
+        .header-logo { display: flex; align-items: center; z-index: 10; }
+        .header-logo img { height: 28px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); } 
+        
+        .header-nav { display: flex; gap: 30px; align-items: center; position: absolute; left: 50%; transform: translateX(-50%); }
+        .header-nav a {
+            font-weight: 750; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
+            color: #86868b; transition: all 0.3s ease; position: relative;
+        }
+        .header-nav a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: #8F271E; transition: width 0.3s ease;
+        }
+        .header-nav a:hover { color: #1d1d1f; }
+        .header-nav a:hover::after { width: 100%; }
+        .header-nav a.active-link { color: #1d1d1f; }
+        .header-nav a.active-link::after { width: 100%; }
+        
+        .nav-separator { color: rgba(0,0,0,0.15); font-size: 12px; user-select: none; }
+        .header-btn-wrap { display: flex; align-items: center; z-index: 10; }
+
+        .desktop-only { display: block; }
+        .mobile-only { display: none; }
+
+        @media (max-width: 992px) {
+            .header-nav { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .site-header { padding: 15px 20px; }
+            .header-top { display: grid; grid-template-columns: 1fr auto 1fr; }
+            .mobile-menu-btn { display: block; justify-self: start; }
+            .header-logo { justify-self: center; }
+            .header-logo img { height: 24px; margin: 0; }
+            .header-btn-wrap { justify-self: end; }
+            .desktop-only { display: none !important; }
+            .mobile-only { display: block !important; }
+        }
+
+        /* -------------------------------------
+           DETAILS PAGE STYLES (LIGHT PREMIUM)
+        ------------------------------------- */
+        .ambient-glow {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at 15% 30%, rgba(143, 39, 30, 0.03), transparent 40%),
+                        radial-gradient(circle at 85% 70%, rgba(0, 0, 0, 0.02), transparent 40%);
+            z-index: -2; pointer-events: none;
+        }
+
+        .btn-autoxo {
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s, background-color 0.3s;
+        }
+        .btn-autoxo:active { transform: scale(0.97); }
+
+        /* Gallery Premium Look */
+        .gallery-main {
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+            background: #f1f5f9;
+            position: relative;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+        }
+        .gallery-thumb {
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0.5;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+        }
+        .gallery-thumb:hover { opacity: 0.9; }
+        .gallery-thumb.active { 
+            opacity: 1; 
+            box-shadow: inset 0 0 0 2px var(--brand-red);
+            transform: translateY(-2px);
+        }
+
+        /* Fullscreen Modal */
+        .fullscreen-modal {
+            position: fixed; inset: 0; background: rgba(5,5,5,0.98); z-index: 5000;
+            display: flex; flex-direction: column; justify-content: center;
+            opacity: 0; visibility: hidden; transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(20px);
+        }
+        .fullscreen-modal.active { opacity: 1; visibility: visible; }
+        .modal-slide { flex: 0 0 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+        .modal-slide img { max-width: 100%; max-height: 90vh; object-fit: contain; border-radius: 12px; }
+
+        .custom-scrollbar::-webkit-scrollbar { height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.3); }
+
+        /* Footer overrides */
+        .site-footer { background-color: #28292e; color: #ffffff; padding: 80px 5% 40px; border-top: 4px solid var(--brand-red); }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; max-width: 1400px; margin: 0 auto; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 50px; }
+        .footer-col h4 { font-size: 16px; margin-bottom: 24px; text-transform: uppercase; letter-spacing: 2px; font-family: var(--font-accent); font-weight: 800; color: #fff;}
+        .footer-col ul li { margin-bottom: 14px; }
+        .footer-col ul li a { color: #888; font-size: 13px; transition: color 0.3s ease; }
+        .footer-col ul li a:hover { color: var(--brand-red); }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-red selection:text-white">
+
+    <div class="ambient-glow"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="flex flex-col items-center gap-8">
+            <div class="brand-spinner"></div>
+            <div class="text-[10px] font-black tracking-[0.4em] text-brand-dark uppercase font-accent">Preparing</div>
+        </div>
+    </div>
+
+    <!-- Modern Light Mobile Menu Drawer -->
+    <div id="advanced-mobile-menu" class="fixed inset-0 bg-[#FDFBF7]/98 backdrop-blur-3xl z-[200] transform -translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] flex flex-col overflow-y-auto">
+        <div class="flex justify-end p-6">
+            <button id="close-mobile-menu" class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-dark hover:bg-brand-red hover:text-white transition-colors shadow-sm active:scale-95"><i class='bx bx-x text-3xl'></i></button>
+        </div>
+        
+        <nav class="flex flex-col gap-8 px-8 mt-4">
+            <a href="index.html" class="text-3xl md:text-4xl font-accent font-black text-brand-dark mobile-link hover:text-brand-red transition-colors flex items-center justify-between group">
+                Home <i class='bx bx-chevron-right text-brand-dark/30 group-hover:text-brand-red transition-colors transform group-hover:translate-x-2'></i>
+            </a>
+            <a href="all-vehicles.html" class="text-3xl md:text-4xl font-accent font-black text-brand-dark mobile-link hover:text-brand-red transition-colors flex items-center justify-between group">
+                Inventory <i class='bx bx-chevron-right text-brand-dark/30 group-hover:text-brand-red transition-colors transform group-hover:translate-x-2'></i>
+            </a>
+            <a href="aboutus.html" class="text-3xl md:text-4xl font-accent font-black text-brand-dark mobile-link hover:text-brand-red transition-colors flex items-center justify-between group">
+                About Us <i class='bx bx-chevron-right text-brand-dark/30 group-hover:text-brand-red transition-colors transform group-hover:translate-x-2'></i>
+            </a>
+            <a href="import-car.html" class="text-3xl md:text-4xl font-accent font-black text-brand-dark mobile-link hover:text-brand-red transition-colors flex items-center justify-between group">
+                Import Service <i class='bx bx-chevron-right text-brand-red'></i>
+            </a>
+        </nav>
+
+        <div class="mt-auto p-8">
+            <div class="flex flex-col gap-4">
+                <a href="tel:0770304276" class="flex items-center gap-4 text-brand-dark bg-white border border-gray-100 p-4 rounded-2xl shadow-sm active:scale-95 transition-transform">
+                    <div class="w-12 h-12 rounded-full bg-brand-red/10 flex items-center justify-center text-brand-red"><i class='bx bx-phone text-2xl'></i></div>
+                    <div>
+                        <span class="block text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-0.5">Call Showroom</span>
+                        <span class="font-black text-lg tracking-wide">077 030 4276</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHT HEADER -->
+    <header class="site-header">
+        <div class="header-top">
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>
+            </button>
+            
+            <a href="index.html" class="header-logo">
+                <img src="autoxo.png" alt="Autoxo Logo" onerror="this.src='https://placehold.co/200x60/FDFBF7/1d1d1f?text=AUTOXO'">
+            </a>
+            
+            <nav class="header-nav desktop-only" id="headerNav">
+                <a href="index.html">Home</a>
+                <span class="nav-separator">/</span>
+                <a href="all-vehicles.html" class="active-link">Collection</a>
+                <span class="nav-separator">/</span>
+                <a href="aboutus.html">Brand</a>
+                <span class="nav-separator">/</span>
+                <a href="import-car.html">Import</a>
+            </nav>
+            
+            <div class="header-btn-wrap">
+                <a href="all-vehicles.html" class="bg-brand-dark text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest rounded-full transition flex items-center gap-2 hover:bg-brand-red shadow-[0_4px_14px_rgba(0,0,0,0.1)] btn-autoxo">
+                    <i class='bx bx-grid-alt text-base'></i> <span class="hidden sm:inline">Showroom</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-10 pb-24 px-4 md:px-6 max-w-[1400px] mx-auto">
+        
+        <!-- SKELETON LOADING STATE -->
+        <div id="skeleton-loader" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 animate-pulse">
+            <div class="lg:col-span-8 flex flex-col gap-6">
+                <div class="aspect-[16/10] bg-gray-200 rounded-2xl border border-gray-100 skeleton-light"></div>
+                <div class="flex gap-4 overflow-hidden">
+                    <div class="w-28 h-20 bg-gray-200 rounded-xl border border-gray-100 skeleton-light"></div>
+                    <div class="w-28 h-20 bg-gray-200 rounded-xl border border-gray-100 skeleton-light"></div>
+                    <div class="w-28 h-20 bg-gray-200 rounded-xl border border-gray-100 skeleton-light"></div>
+                    <div class="w-28 h-20 bg-gray-200 rounded-xl border border-gray-100 skeleton-light"></div>
+                </div>
+                
+                <!-- Mobile Skeleton info -->
+                <div class="lg:hidden flex flex-col gap-6 mt-4">
+                    <div class="h-12 w-3/4 bg-gray-200 rounded-xl skeleton-light"></div>
+                    <div class="h-20 w-full bg-gray-200 rounded-xl skeleton-light"></div>
+                    <div class="h-32 w-full bg-gray-200 rounded-xl skeleton-light"></div>
+                </div>
+
+                <div class="h-40 bg-gray-200 rounded-2xl mt-8 lg:mt-12 border border-gray-100 skeleton-light"></div>
+            </div>
+            <div class="hidden lg:block lg:col-span-4 space-y-8">
+                <div class="h-32 bg-gray-200 rounded-2xl border border-gray-100 skeleton-light"></div>
+                <div class="h-24 bg-gray-200 rounded-2xl border border-gray-100 skeleton-light"></div>
+                <div class="h-64 bg-gray-200 rounded-2xl border border-gray-100 skeleton-light"></div>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="error-msg" class="hidden text-center py-40">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-brand-red/10 border border-brand-red/20 mb-8 shadow-sm">
+                <i class='bx bx-car text-5xl text-brand-red'></i>
+            </div>
+            <h2 class="text-4xl font-black font-accent text-brand-dark mb-3 uppercase tracking-tighter">Vehicle Unavailable</h2>
+            <p class="text-gray-500 mb-10 max-w-md mx-auto font-medium">This model is no longer in our current inventory. It may have been recently acquired by another client.</p>
+            <a href="all-vehicles.html" class="btn-autoxo inline-flex items-center gap-3 px-8 py-4 bg-brand-dark text-white hover:bg-black font-bold uppercase tracking-widest rounded-full transition shadow-[0_4px_15px_rgba(0,0,0,0.1)]">
+                <i class='bx bx-left-arrow-alt text-xl'></i> Explore Collection
+            </a>
+        </div>
+
+        <!-- Details Grid (Hidden initially) -->
+        <div id="details-container" class="hidden grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 opacity-0 transition-opacity duration-1000">
+            
+            <!-- Left Column: Gallery, Mobile Info & Overview -->
+            <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-8 lg:gap-12">
+                
+                <!-- Gallery Section -->
+                <div class="space-y-4 lg:space-y-5">
+                    <div class="gallery-main aspect-[16/10] relative group cursor-zoom-in" onclick="openFullscreen()">
+                        <img id="main-image" src="" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105">
+                        
+                        <!-- Floating Badges -->
+                        <div class="absolute top-5 left-5 flex flex-wrap gap-2 z-10">
+                            <span id="badge-condition"></span>
+                            <span id="badge-availability"></span>
+                        </div>
+
+                        <!-- Expand Hint -->
+                        <div class="absolute bottom-5 right-5 bg-white/90 text-brand-dark text-[10px] uppercase font-bold tracking-[0.2em] px-4 py-2.5 rounded-full backdrop-blur-md border border-gray-200 flex items-center gap-2 group-hover:bg-brand-red group-hover:text-white group-hover:border-brand-red transition-all duration-300 btn-autoxo shadow-md">
+                            <i class='bx bx-fullscreen text-sm'></i> Expand
+                        </div>
+                        
+                        <!-- Subtle Vignette Overlay -->
+                        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-transparent to-black/10 pointer-events-none mix-blend-multiply"></div>
+                    </div>
+                    
+                    <!-- Thumbnails -->
+                    <div class="flex gap-3 overflow-x-auto pb-2 pt-1 custom-scrollbar px-1" id="thumbnails">
+                        <!-- JS Injected -->
+                    </div>
+                </div>
+
+                <!-- MOBILE SPECIFIC CONTENT (Hidden on Desktop) -->
+                <div class="flex flex-col gap-8 lg:hidden">
+                    
+                    <!-- Header Info -->
+                    <div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <p class="text-brand-red text-[10px] font-black uppercase tracking-[0.3em] header-brand">BRAND</p>
+                            <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                            <span class="text-gray-500 text-[10px] font-bold tracking-widest header-year"></span>
+                        </div>
+                        <h1 class="text-3xl font-black text-brand-dark leading-[1.1] tracking-tighter mb-3 font-accent uppercase header-title">MODEL NAME</h1>
+                        <div class="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-widest">
+                            <i class='bx bx-map-pin text-base text-gray-400'></i>
+                            <span class="header-location"></span>
+                        </div>
+                    </div>
+
+                    <!-- Price Display -->
+                    <div class="py-4 border-y border-gray-200 relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-gradient-to-r from-brand-red/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <p class="text-[9px] text-gray-500 font-black uppercase tracking-[0.2em] mb-1 relative z-10">Showroom Price</p>
+                        <div class="text-3xl font-black text-brand-dark tracking-tight relative z-10 header-price">Rs --</div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="space-y-3 pt-1">
+                        <button onclick="sendWhatsApp()" class="btn-autoxo w-full bg-gradient-to-r from-[#25D366] to-[#1DA851] text-white py-3.5 rounded-xl font-black text-[11px] uppercase tracking-[0.15em] flex items-center justify-center gap-3 shadow-[0_8px_20px_rgba(37,211,102,0.2)] border border-transparent hover:shadow-[0_8px_25px_rgba(37,211,102,0.3)]">
+                            <i class='bx bxl-whatsapp text-xl'></i> Inquire via WhatsApp
+                        </button>
+                        <a href="tel:+94770304276" class="btn-autoxo w-full bg-brand-dark text-white hover:bg-black py-3.5 rounded-xl font-black text-[11px] uppercase tracking-[0.15em] flex items-center justify-center gap-3 shadow-[0_8px_20px_rgba(0,0,0,0.1)] border border-transparent">
+                            <i class='bx bx-phone text-xl'></i> Contact Dealership
+                        </a>
+                    </div>
+
+                    <!-- Technical Details -->
+                    <div>
+                        <h3 class="text-[10px] font-black text-brand-dark uppercase tracking-[0.2em] mb-4">Technical Details</h3>
+                        <div class="grid grid-cols-2 gap-3 specs-grid-container">
+                            <!-- JS Injected -->
+                        </div>
+                    </div>
+
+                </div>
+                <!-- END MOBILE SPECIFIC CONTENT -->
+
+                <!-- Description Section (Overview) -->
+                <div class="pt-2 lg:pt-6">
+                    <h3 class="text-[11px] font-black text-brand-red uppercase tracking-[0.3em] mb-4">Overview</h3>
+                    <div class="bg-white border border-gray-100 p-6 lg:p-10 rounded-[24px] shadow-[0_10px_30px_rgba(0,0,0,0.03)] relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-brand-red/5 blur-[80px] rounded-full pointer-events-none"></div>
+                        <div id="desc-text" class="text-gray-600 leading-relaxed lg:leading-loose text-[14px] lg:text-[15px] font-medium whitespace-pre-wrap tracking-wide relative z-10"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Info & Specs (Sticky) - DESKTOP ONLY -->
+            <div class="hidden lg:block lg:col-span-5 xl:col-span-4 relative">
+                <div class="sticky top-28 space-y-10">
+                    
+                    <!-- Header Info -->
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <p class="text-brand-red text-[11px] font-black uppercase tracking-[0.3em] header-brand">BRAND</p>
+                            <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                            <span class="text-gray-500 text-[11px] font-bold tracking-widest header-year"></span>
+                        </div>
+                        <h1 class="text-4xl md:text-5xl font-black text-brand-dark leading-[1.1] tracking-tighter mb-4 font-accent uppercase header-title">MODEL NAME</h1>
+                        <div class="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-widest">
+                            <i class='bx bx-map-pin text-base text-gray-400'></i>
+                            <span class="header-location"></span>
+                        </div>
+                    </div>
+
+                    <!-- Price Display -->
+                    <div class="py-6 border-y border-gray-200 relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-gradient-to-r from-brand-red/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <p class="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em] mb-2 relative z-10">Showroom Price</p>
+                        <div class="text-3xl md:text-4xl font-black text-brand-dark tracking-tight relative z-10 header-price">Rs --</div>
+                    </div>
+
+                    <!-- Advanced Specs Grid -->
+                    <div>
+                        <h3 class="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] mb-4">Technical Details</h3>
+                        <div class="grid grid-cols-2 gap-3 specs-grid-container">
+                            <!-- JS Injected -->
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="space-y-3 pt-2">
+                        <button onclick="sendWhatsApp()" class="btn-autoxo w-full bg-gradient-to-r from-[#25D366] to-[#1DA851] text-white py-4 rounded-xl font-black text-[11px] uppercase tracking-[0.15em] flex items-center justify-center gap-3 shadow-[0_8px_20px_rgba(37,211,102,0.2)] border border-transparent hover:shadow-[0_8px_25px_rgba(37,211,102,0.3)]">
+                            <i class='bx bxl-whatsapp text-xl'></i> Inquire via WhatsApp
+                        </button>
+                        <a href="tel:+94770304276" class="btn-autoxo w-full bg-brand-dark text-white hover:bg-black py-4 rounded-xl font-black text-[11px] uppercase tracking-[0.15em] flex items-center justify-center gap-3 shadow-[0_8px_20px_rgba(0,0,0,0.1)] border border-transparent">
+                            <i class='bx bx-phone text-xl'></i> Contact Dealership
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Location Map Section -->
+        <section class="py-20 mt-16 border-t border-gray-200">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-brand-red font-black uppercase tracking-[0.3em] text-[10px] mb-2 block">Visit Us</span>
+                    <h2 class="text-3xl font-black text-brand-dark font-accent uppercase tracking-tighter">Showroom Location</h2>
+                </div>
+                <div class="text-sm font-medium text-gray-500 max-w-sm">
+                    Experience our collection in person. Our experts are ready to assist you with your premium import needs.
+                </div>
+            </div>
+            
+            <div class="rounded-[24px] overflow-hidden border border-gray-200 shadow-md h-[400px] relative">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5602.218438209509!2d79.89624121543136!3d6.846575387674325!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae25b78edbffacf%3A0xf5a7488e03d6b740!2sAutoxo%20Motor%20Cars%20(Pvt)%20Ltd!5e0!3m2!1sen!2slk!4v1773115147377!5m2!1sen!2slk" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <div class="absolute inset-0 pointer-events-none shadow-[inset_0_0_20px_rgba(0,0,0,0.05)]"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Autoxo</h4>
+                <ul>
+                    <li><a href="aboutus.html">Brand Story</a></li>
+                    <li><a href="all-vehicles.html">Vehicle Collection</a></li>
+                    <li><a href="import-car.html">Import Process</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Desk</h4>
+                <ul>
+                    <li class="flex items-start gap-3 text-gray-400"><i class='bx bx-map text-white mt-0.5 text-lg'></i> <span class="leading-relaxed">No 225 Colombo road,<br>Raththanapitiya, Boralesgamuwa</span></li>
+                    <li class="flex items-center gap-3 text-gray-400 mt-4"><i class='bx bx-phone text-white text-lg'></i> <a href="tel:0770304276">077 030 4276</a></li>
+                    <li class="flex items-center gap-3 text-gray-400 mt-4"><i class='bx bx-envelope text-white text-lg'></i> <a href="mailto:autoxo.srilanka@gmail.com">autoxo.srilanka@gmail.com</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="import-car.html">Logistics Network</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-col hidden md:block">
+                <h4>Connect</h4>
+                <p class="text-sm text-gray-400 mb-4 leading-relaxed">Follow us for the latest arrivals and exclusive automotive content.</p>
+                <div class="flex gap-4">
+                    <a href="https://www.facebook.com/autoxosrilanka/" target="_blank" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white hover:bg-brand-red transition-colors"><i class='bx bxl-facebook text-xl'></i></a>
+                    <a href="https://www.instagram.com/autoxo_motor_trading/" target="_blank" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white hover:bg-brand-red transition-colors"><i class='bx bxl-instagram text-xl'></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Web Developer Footer -->
+        <div class="max-w-[1400px] mx-auto pt-6 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-white/5">
+            <p class="text-gray-500 text-[10px] tracking-widest uppercase font-bold">© 2026 Autoxo. All Rights Reserved.</p>
+            <div class="flex items-center gap-4 bg-white/[0.02] px-5 py-2.5 rounded-full border border-white/5 backdrop-blur-sm">
+                <span class="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Developed by Hich Web</span>
+                <span class="w-1 h-1 rounded-full bg-gray-700"></span>
+                <a href="tel:0714112113" class="text-[10px] font-bold text-gray-400 hover:text-white transition-colors">0714 112 113</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Fullscreen Modal (With Swipe Logic) -->
+    <div id="fs-modal" class="fullscreen-modal">
+        <button class="absolute top-6 right-6 w-12 h-12 flex items-center justify-center bg-white/10 hover:bg-brand-red rounded-full text-white text-2xl z-50 transition-all backdrop-blur-xl border border-white/10 btn-autoxo shadow-xl" onclick="closeFullscreen()">
+            <i class='bx bx-x'></i>
+        </button>
+        
+        <!-- Desktop Nav -->
+        <button class="absolute left-8 top-1/2 -translate-y-1/2 w-14 h-14 flex items-center justify-center bg-white/5 hover:bg-white hover:text-black rounded-full text-white text-3xl z-50 transition-all backdrop-blur-xl border border-white/10 btn-autoxo hidden md:flex shadow-xl" onclick="changeSlide(-1)">
+            <i class='bx bx-chevron-left'></i>
+        </button>
+        <button class="absolute right-8 top-1/2 -translate-y-1/2 w-14 h-14 flex items-center justify-center bg-white/5 hover:bg-white hover:text-black rounded-full text-white text-3xl z-50 transition-all backdrop-blur-xl border border-white/10 btn-autoxo hidden md:flex shadow-xl" onclick="changeSlide(1)">
+            <i class='bx bx-chevron-right'></i>
+        </button>
+        
+        <div class="w-full h-full overflow-hidden">
+            <div id="fs-track" class="flex h-full transition-transform duration-500 cubic-bezier(0.16, 1, 0.3, 1)">
+                <!-- Slides Injected -->
+            </div>
+        </div>
+        
+        <!-- Mobile Swipe Hint -->
+        <div class="absolute bottom-10 left-0 w-full text-center text-white/40 text-[9px] font-black uppercase tracking-[0.3em] md:hidden pointer-events-none">
+            Swipe to navigate
+        </div>
+    </div>
+
+    <script>
+        // Autoxo Main CSV URL
+        const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRGPKKamkASSw_G9ojfqzti7LjdcdESVI1mbEXqiJ24uYvSVkPc6LpgCUfbOZixYy9gGJkvDdQHIHQ8/pub?output=csv';
+        
+        let currentCar = null;
+        let images = [];
+        let currentIndex = 0;
+
+        // --- Data Fetching ---
+        async function init() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const slug = urlParams.get('car');
+            
+            if (!slug) {
+                showError();
+                return;
+            }
+
+            try {
+                const res = await fetch(CSV_URL);
+                if(!res.ok) throw new Error("Failed to fetch sheet");
+                const text = await res.text();
+                const data = parseCSV(text);
+                
+                // Matching logic exactly mirroring index.html slug generation
+                const car = data.find(c => {
+                    const s = `${c.brand}-${c.model}-${c.year}-${c.ID}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                    return s === slug;
+                });
+
+                if (car) loadCar(car);
+                else showError();
+
+            } catch (e) {
+                console.error(e);
+                showError();
+            }
+        }
+
+        // --- Robust CSV Parser ---
+        function parseCSV(csv) {
+            const lines = csv.trim().split('\n');
+            const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+            const data = [];
+            
+            for(let i=1; i<lines.length; i++) {
+                const line = lines[i].trim();
+                if(!line) continue;
+                const row = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                const obj = {};
+                headers.forEach((h, index) => {
+                    let val = row[index] || '';
+                    val = val.replace(/^"|"$/g, '').replace(/""/g, '"').trim();
+                    obj[h] = val;
+                });
+                data.push(obj);
+            }
+            return data;
+        }
+
+        // --- Image Link Transformer ---
+        function transformDriveLink(url) {
+            if (!url) return '';
+            let id = '';
+            if (url.includes('id=')) {
+                id = url.split('id=')[1].split('&')[0];
+            } else if (url.includes('/d/')) {
+                id = url.split('/d/')[1].split('/')[0];
+            }
+            if (id) {
+                return `https://drive.google.com/thumbnail?id=${id}&sz=w1600`; // Increased resolution for premium feel
+            }
+            return url;
+        }
+
+        // --- Render UI ---
+        function loadCar(car) {
+            currentCar = car;
+            
+            // Hide Skeleton, Show Content
+            const skeleton = document.getElementById('skeleton-loader');
+            const content = document.getElementById('details-container');
+            const loadingScreen = document.getElementById('loading-screen');
+            
+            if(skeleton) skeleton.style.display = 'none';
+            if(loadingScreen) {
+                loadingScreen.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => loadingScreen.style.display = 'none', 500);
+            }
+            
+            if(content) {
+                content.classList.remove('hidden');
+                content.classList.add('grid');
+                setTimeout(() => {
+                    content.style.opacity = '1';
+                }, 50);
+            }
+
+            // Header Data
+            document.title = `${car.brand} ${car.model} | Autoxo Sri Lanka`;
+            
+            document.querySelectorAll('.header-brand').forEach(el => el.textContent = car.brand || 'Vehicle');
+            document.querySelectorAll('.header-title').forEach(el => el.textContent = car.model || 'Unknown Model');
+            document.querySelectorAll('.header-year').forEach(el => el.textContent = car.year || '202X');
+            document.querySelectorAll('.header-location').forEach(el => el.textContent = car.location || 'Autoxo Showroom');
+
+            // Condition Badge
+            const cond = (car.condition || 'Used').trim();
+            const condBadge = document.getElementById('badge-condition');
+            if(condBadge) {
+                if(cond.toLowerCase() === 'new') {
+                    condBadge.className = "backdrop-blur-md bg-green-50 text-green-700 border border-green-200 text-[9px] font-black px-3.5 py-1.5 uppercase tracking-[0.2em] rounded shadow-sm";
+                    condBadge.innerHTML = `<i class='bx bxs-sparkle mr-1'></i> ${cond}`;
+                } else {
+                    condBadge.className = "backdrop-blur-md bg-white/90 border border-gray-200 text-gray-700 text-[9px] font-black px-3.5 py-1.5 uppercase tracking-[0.2em] rounded shadow-sm";
+                    condBadge.textContent = cond;
+                }
+            }
+
+            // Availability Badge
+            const avail = (car.availability || 'Available').trim();
+            const availBadge = document.getElementById('badge-availability');
+            if(availBadge) {
+                let displayText = avail;
+                if(avail.toLowerCase().includes('japan')) displayText = '🇯🇵 Japan Auction';
+                availBadge.textContent = displayText;
+                
+                if(avail.toLowerCase() === 'sold') {
+                    availBadge.className = "backdrop-blur-md bg-red-50 border border-red-200 text-red-600 text-[9px] font-black px-3.5 py-1.5 uppercase tracking-[0.2em] rounded shadow-sm";
+                } else if (avail.toLowerCase() === 'pending') {
+                    availBadge.className = "backdrop-blur-md bg-orange-50 border border-orange-200 text-orange-600 text-[9px] font-black px-3.5 py-1.5 uppercase tracking-[0.2em] rounded shadow-sm";
+                } else if (avail.toLowerCase().includes('japan')) {
+                    availBadge.className = "backdrop-blur-md bg-blue-50 border border-blue-200 text-blue-600 text-[9px] font-black px-3.5 py-1.5 uppercase tracking-[0.2em] rounded shadow-sm";
+                } else {
+                    availBadge.className = "backdrop-blur-md bg-green-50 border border-green-200 text-green-600 text-[9px] font-black px-3.5 py-1.5 uppercase tracking-[0.2em] rounded shadow-sm";
+                }
+            }
+
+            // Price Formatting
+            const priceVal = car.price ? car.price.toString().replace(/,/g, '').trim() : '';
+            document.querySelectorAll('.header-price').forEach(el => {
+                if (!priceVal || priceVal === '0' || isNaN(priceVal) || priceVal === '') {
+                    el.innerHTML = '<span class="text-brand-red text-xl md:text-2xl uppercase tracking-widest font-black">Call us for price</span>';
+                } else {
+                    el.textContent = `Rs ${parseInt(priceVal).toLocaleString()}`;
+                }
+            });
+            
+            // Description with Line Break Logic
+            const descText = document.getElementById('desc-text');
+            if(descText) {
+                if (car.description && car.description.trim() !== "") {
+                    let fmtDesc = car.description.replace(/\s{5,}/g, '\n'); 
+                    descText.textContent = fmtDesc;
+                } else {
+                    descText.innerHTML = `
+                        <p class="mb-6 text-gray-600">Discover uncompromising luxury and thrilling performance with this exceptional ${car.brand} ${car.model}. Curated carefully for the Sri Lankan market.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-brand-red/10 flex items-center justify-center text-brand-red"><i class='bx bx-check'></i></div>
+                                <span class="text-xs font-bold text-brand-dark uppercase tracking-widest">Verified Mileage</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-brand-red/10 flex items-center justify-center text-brand-red"><i class='bx bx-file'></i></div>
+                                <span class="text-xs font-bold text-brand-dark uppercase tracking-widest">Clear Documents</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-brand-red/10 flex items-center justify-center text-brand-red"><i class='bx bx-shield-quarter'></i></div>
+                                <span class="text-xs font-bold text-brand-dark uppercase tracking-widest">Premium Support</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            // Engine robust extraction
+            const rawEngine = car.engine_capacity_cc || car.engine_cc || car.engine_capacity || car.Engine || 'N/A';
+            let engineStr = rawEngine.toString().toLowerCase();
+            if(!engineStr.includes('cc') && engineStr !== 'n/a' && engineStr !== '') engineStr += ' cc';
+            
+            // Grade extraction
+            const gradeStr = car.grade || car.Grade || car.trim || car.Trim || '-';
+
+            // Premium Specs Grid (Light Theme updated)
+            const specList = [
+                { label: 'Year', value: car.year || '-', icon: 'bx-calendar' },
+                { label: 'Mileage', value: car.mileage_km ? `${car.mileage_km}` : '-', icon: 'bx-tachometer' },
+                { label: 'Fuel', value: car.fuel_type || 'Petrol', icon: 'bx-gas-pump' },
+                { label: 'Transmission', value: car.transmission || 'Auto', icon: 'bx-slider' },
+                { label: 'Engine', value: engineStr, icon: 'bx-cylinder' },
+                { label: 'Color', value: car.color || '-', icon: 'bx-palette' },
+                { label: 'Grade', value: gradeStr, icon: 'bx-star' },
+                { label: 'Status', value: avail, icon: 'bx-info-circle' }
+            ];
+
+            const specsHtml = specList.map(spec => {
+                return `
+                <div class="col-span-1 flex flex-col p-4 bg-white border border-gray-100 shadow-[0_4px_15px_rgba(0,0,0,0.02)] rounded-2xl hover:border-brand-red/30 transition-colors duration-300 group">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class='bx ${spec.icon} text-brand-red/70 text-lg group-hover:text-brand-red transition-colors'></i>
+                        <span class="text-[9px] text-gray-500 uppercase font-black tracking-[0.2em]">${spec.label}</span>
+                    </div>
+                    <p class="text-sm font-bold text-brand-dark truncate" title="${spec.value}">${spec.value}</p>
+                </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.specs-grid-container').forEach(el => {
+                el.innerHTML = specsHtml;
+            });
+
+            // Images
+            const potentialImages = [];
+            for (let i = 1; i <= 20; i++) {
+                if (car[`image${i}`]) {
+                    potentialImages.push(car[`image${i}`]);
+                }
+            }
+            if(potentialImages.length === 0) {
+                potentialImages.push('https://placehold.co/1600x1000/F1F5F9/94A3B8?text=No+Image+Available');
+            }
+            
+            images = potentialImages;
+            updateMainImage(0);
+            
+            // Thumbnails
+            const thumbContainer = document.getElementById('thumbnails');
+            if(thumbContainer) {
+                thumbContainer.innerHTML = images.map((img, i) => `
+                    <div class="gallery-thumb w-24 h-16 sm:w-28 sm:h-20 flex-shrink-0 overflow-hidden relative" onclick="updateMainImage(${i})" id="thumb-${i}">
+                        <img src="${transformDriveLink(img)}" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+                    </div>
+                `).join('');
+            }
+            
+            // Fullscreen Slides
+            const fsTrack = document.getElementById('fs-track');
+            if(fsTrack) {
+                fsTrack.innerHTML = images.map(img => `
+                    <div class="modal-slide p-4 md:p-10 flex-shrink-0 w-full h-full flex items-center justify-center">
+                        <img src="${transformDriveLink(img)}" referrerpolicy="no-referrer" class="max-w-full max-h-full object-contain rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.8)]">
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateMainImage(index) {
+            currentIndex = index;
+            const mainImg = document.getElementById('main-image');
+            if(mainImg) {
+                mainImg.style.opacity = '0.3';
+                mainImg.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    mainImg.src = transformDriveLink(images[index]);
+                    mainImg.style.opacity = '1';
+                    mainImg.style.transform = 'scale(1)';
+                }, 200);
+            }
+            
+            document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+            const activeThumb = document.getElementById(`thumb-${index}`);
+            if (activeThumb) activeThumb.classList.add('active');
+            
+            if(activeThumb) {
+                activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+
+        function showError() {
+            const skeleton = document.getElementById('skeleton-loader');
+            const loader = document.getElementById('loading-screen');
+            const errorMsg = document.getElementById('error-msg');
+            
+            if (skeleton) skeleton.style.display = 'none';
+            if (loader) {
+                loader.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => loader.style.display = 'none', 500);
+            }
+            if (errorMsg) errorMsg.classList.remove('hidden');
+        }
+
+        function sendWhatsApp() {
+            if(!currentCar) return;
+            const priceVal = currentCar.price ? currentCar.price.toString().replace(/,/g, '').trim() : '';
+            let price = 'N/A';
+            if (!priceVal || priceVal === '0' || isNaN(priceVal) || priceVal === '') {
+                price = 'Contact us for price';
+            } else {
+                price = `Rs ${parseInt(priceVal).toLocaleString()}`;
+            }
+            const msg = `Hi Autoxo Sri Lanka, I am interested in the ${currentCar.brand} ${currentCar.model} (${currentCar.year}). Listed price: ${price}. Is it still available?`;
+            window.open(`https://wa.me/94770304276?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // --- Fullscreen Modal Logic with Touch Swipe ---
+        const fsModal = document.getElementById('fs-modal');
+        const fsTrack = document.getElementById('fs-track');
+        
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        if(fsModal) {
+            fsModal.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, {passive: true});
+
+            fsModal.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, {passive: true});
+        }
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) { changeSlide(1); }
+            if (touchEndX > touchStartX + 50) { changeSlide(-1); }
+        }
+
+        function openFullscreen() {
+            if(fsModal) {
+                fsModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                updateFullscreenSlide();
+            }
+        }
+
+        function closeFullscreen() {
+            if(fsModal) {
+                fsModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function changeSlide(dir) {
+            if(images.length === 0) return;
+            currentIndex = (currentIndex + dir + images.length) % images.length;
+            updateFullscreenSlide();
+            updateMainImage(currentIndex);
+        }
+
+        function updateFullscreenSlide() {
+            if(fsTrack) fsTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (fsModal && !fsModal.classList.contains('active')) return;
+            if (e.key === 'Escape') closeFullscreen();
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        // Initialize on DOM Ready
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+
+            // Mobile Menu Logic
+            const menuBtn = document.getElementById('mobileMenuBtn');
+            const advMenu = document.getElementById('advanced-mobile-menu');
+            const closeMenuBtn = document.getElementById('close-mobile-menu');
+            
+            if(menuBtn && advMenu) {
+                menuBtn.addEventListener('click', () => {
+                    advMenu.classList.remove('-translate-x-full');
+                    document.body.style.overflow = 'hidden';
+                });
+            }
+            if(closeMenuBtn && advMenu) {
+                closeMenuBtn.addEventListener('click', () => {
+                    advMenu.classList.add('-translate-x-full');
+                    document.body.style.overflow = '';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

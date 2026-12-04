@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Autoxo Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    
+    <!-- SortableJS for Drag and Drop functionality -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    
+    <script>
+        // =========================================================
+        // YOUR DEPLOYED WEB APP URL FOR AUTOXO
+        // Replace this link AFTER you deploy the updated code.gs file!
+        const DEPLOY_URL = "https://script.google.com/macros/s/AKfycbzoMoIkzA7KrRi8xmngrxHTOm9vHZEpJWx8_NWcAgNMmWMkXIKmaPdjTA5CVtMAl3uLbg/exec"; 
+        // =========================================================
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        apple: { gray: '#F5F5F7', dark: '#1D1D1F', blue: '#0071E3', red: '#FF3B30', green: '#34C759' }
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    boxShadow: { 
+                        'ios': '0 4px 20px rgba(0,0,0,0.05)',
+                        'float': '0 8px 30px rgba(0,0,0,0.08)' 
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: #F5F5F7; color: #1D1D1F; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        
+        .ios-input {
+            width: 100%; padding: 14px 16px; border-radius: 14px;
+            background: #F2F2F7; border: 1px solid transparent; outline: none;
+            transition: all 0.2s; font-size: 15px; color: #1D1D1F;
+        }
+        .ios-input:focus { background: white; border-color: #0071E3; box-shadow: 0 0 0 4px rgba(0,113,227,0.1); }
+        .ios-input.error { border-color: #FF3B30; background: #FFF2F2; }
+        
+        .ios-btn {
+            padding: 12px 24px; border-radius: 99px; font-weight: 600;
+            transition: transform 0.1s, opacity 0.2s; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .ios-btn:active { transform: scale(0.96); }
+        
+        .loader-dark {
+             border: 3px solid rgba(0,0,0,0.1); border-top: 3px solid #0071E3;
+             border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .file-upload-box {
+            border: 2px dashed #D1D1D6; border-radius: 16px;
+            padding: 40px; text-align: center; cursor: pointer;
+            background: #FAFAFC; transition: all 0.3s;
+        }
+        .file-upload-box:hover { border-color: #0071E3; background: #F2F7FF; }
+        
+        .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 14px; margin-top: 20px; }
+        
+        /* Updated thumbnail styling for Drag, Drop & Delete support */
+        .thumb-wrapper {
+            position: relative; cursor: grab; width: 100%; aspect-ratio: 4/3; 
+            border-radius: 12px; border: 1px solid #eee; overflow: visible; /* Kept visible so delete button isn't cut off */
+        }
+        .thumb-wrapper:active { cursor: grabbing; }
+        .sortable-ghost { opacity: 0.4; border: 2px dashed #0071E3; border-radius: 12px; }
+        
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(8px);
+            display: flex; justify-content: center; align-items: center; z-index: 100;
+            opacity: 0; visibility: hidden; pointer-events: none; 
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; pointer-events: auto; }
+
+        /* Login Overlay specific */
+        #loginOverlay {
+            z-index: 9999; background: #F5F5F7; opacity: 1; visibility: visible; pointer-events: auto;
+        }
+        #loginOverlay.hidden-auth {
+            opacity: 0; visibility: hidden; pointer-events: none;
+        }
+
+        .modal-content {
+            background: white; border-radius: 24px; width: 95%; max-width: 800px;
+            max-height: 90vh; overflow-y: auto; transform: scale(0.95); transition: transform 0.3s ease;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+
+        /* Hide scrollbar in modals */
+        .modal-content::-webkit-scrollbar { width: 6px; }
+        .modal-content::-webkit-scrollbar-thumb { background: #E5E5EA; border-radius: 3px; }
+
+        /* Tab Animation */
+        .tab-btn { transition: all 0.3s; position: relative; }
+        .tab-btn.active { color: #1D1D1F; }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -8px; left: 0; width: 100%; height: 3px; background: #1D1D1F; border-radius: 2px; }
+        .tab-btn:not(.active) { color: #86868B; }
+
+        /* Animate Sections */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="pb-24 overflow-x-hidden">
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginOverlay" class="fixed inset-0 flex items-center justify-center transition-all duration-500">
+        <div class="bg-white p-8 rounded-3xl shadow-float w-full max-w-sm text-center transform transition-transform duration-300 scale-100">
+            <div class="w-16 h-16 bg-apple-dark rounded-2xl flex items-center justify-center text-white mx-auto mb-6 shadow-lg">
+                <i class='bx bxs-lock-alt text-3xl'></i>
+            </div>
+            <h2 class="text-2xl font-bold mb-2 text-apple-dark">Welcome Back</h2>
+            <p class="text-gray-500 text-sm mb-8">Enter password to access admin panel.</p>
+            
+            <form id="loginForm" class="space-y-4">
+                <div class="relative">
+                    <input type="password" id="passwordInput" placeholder="Password" class="ios-input text-center text-lg tracking-widest placeholder:tracking-normal" autofocus>
+                    <i class='bx bx-key absolute right-4 top-1/2 -translate-y-1/2 text-gray-400'></i>
+                </div>
+                
+                <div id="loginError" class="text-apple-red text-xs font-semibold h-4 opacity-0 transition-opacity">
+                    Incorrect password. Try again.
+                </div>
+
+                <button type="submit" class="ios-btn bg-apple-blue text-white w-full h-12 text-md shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:-translate-y-0.5 transition-all">
+                    Unlock Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTENT -->
+    <div id="appContent" class="opacity-0 transition-opacity duration-700">
+        
+        <!-- Header -->
+        <header class="bg-white/80 backdrop-blur-xl border-b border-gray-200 sticky top-0 z-40">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-apple-dark rounded-lg flex items-center justify-center text-white"><i class='bx bxs-car'></i></div>
+                    <span class="text-lg font-bold tracking-tight hidden sm:inline">Autoxo Admin</span>
+                </div>
+                
+                <div class="flex items-center gap-3 sm:gap-6">
+                    <button id="tab-add" class="tab-btn active text-sm font-semibold">Add New</button>
+                    <button id="tab-manage" class="tab-btn text-sm font-semibold">Inventory</button>
+                    
+                    <div class="h-4 w-px bg-gray-300 mx-1"></div>
+                    
+                    <!-- NEW: Images DB Button -->
+                    <a href="imagesdbautoxo.html" class="ios-btn bg-apple-blue/10 text-apple-blue hover:bg-apple-blue hover:text-white transition-all text-sm py-2 px-4 shadow-sm flex items-center gap-1 h-9">
+                        <i class='bx bx-images text-lg'></i>
+                        <span class="hidden sm:inline">Images DB</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <div class="max-w-3xl mx-auto px-6 mt-8">
+
+            <!-- Notification -->
+            <div id="notification" class="fixed top-24 right-6 bg-white shadow-float rounded-2xl p-4 transform translate-x-[150%] transition-transform duration-500 flex items-center gap-3 z-50 border border-gray-100/50 backdrop-blur-md max-w-xs">
+                <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center"><i class='bx bx-check text-xl'></i></div>
+                <div>
+                    <h4 class="font-bold text-sm">Success</h4>
+                    <p class="text-xs text-gray-500" id="notif-msg">Operation complete.</p>
+                </div>
+            </div>
+
+            <!-- ADD / EDIT TAB -->
+            <div id="view-add" class="space-y-8 fade-in">
+                <div class="flex justify-between items-end mb-4">
+                    <div>
+                        <h1 class="text-3xl font-bold mb-2" id="pageTitle">Add New Vehicle</h1>
+                        <p class="text-gray-500" id="pageSub">Enter details and upload images.</p>
+                    </div>
+                    <!-- Cancel Edit Button (Hidden by default) -->
+                    <button id="cancelEditBtn" class="hidden text-sm text-apple-red font-medium px-4 py-2 bg-red-50 rounded-full hover:bg-red-100 transition">Cancel Edit</button>
+                </div>
+
+                <form id="addForm" class="space-y-6">
+                    <!-- Data Fields Group 1 -->
+                    <div class="bg-white p-6 rounded-3xl shadow-ios space-y-4">
+                        <h3 class="font-semibold text-lg flex items-center gap-2"><i class='bx bx-info-circle text-gray-400'></i> Basics</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" name="brand" placeholder="Brand (e.g. Toyota)" class="ios-input" required>
+                            <input type="text" name="model" placeholder="Model (e.g. Premio)" class="ios-input" required>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="number" name="year" placeholder="Year" class="ios-input" required>
+                            <input type="text" name="price" placeholder="Price (Empty = Contact)" class="ios-input">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <select name="condition" class="ios-input">
+                                <option value="New">New</option>
+                                <option value="Used">Used</option>
+                            </select>
+                            <select name="availability" class="ios-input">
+                                <option value="Available">Available</option>
+                                <option value="Sold">Sold</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Japan Auction">Japan Auction</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Specs -->
+                    <div class="bg-white p-6 rounded-3xl shadow-ios space-y-4">
+                        <h3 class="font-semibold text-lg flex items-center gap-2"><i class='bx bx-slider-alt text-gray-400'></i> Specs</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" name="grade" placeholder="Grade" class="ios-input">
+                            <input type="text" name="type" placeholder="Type (SUV, Sedan)" class="ios-input">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="number" name="mileage" placeholder="Mileage" class="ios-input">
+                            <input type="text" name="engine" placeholder="Engine (cc)" class="ios-input">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <select name="fuel" class="ios-input">
+                                <option value="Petrol">Petrol</option>
+                                <option value="Diesel">Diesel</option>
+                                <option value="Hybrid">Hybrid</option>
+                                <option value="Electric">Electric</option>
+                            </select>
+                            <select name="transmission" class="ios-input">
+                                <option value="Automatic">Automatic</option>
+                                <option value="Manual">Manual</option>
+                                <option value="Tiptronic">Tiptronic</option>
+                            </select>
+                            <input type="text" name="color" placeholder="Color" class="ios-input">
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="bg-white p-6 rounded-3xl shadow-ios space-y-4">
+                        <h3 class="font-semibold text-lg flex items-center gap-2"><i class='bx bx-text text-gray-400'></i> Details</h3>
+                        <input type="text" name="location" placeholder="Location" class="ios-input">
+                        <textarea name="description" placeholder="Description..." class="ios-input h-32 resize-none"></textarea>
+                    </div>
+
+                    <!-- Images -->
+                    <div class="bg-white p-6 rounded-3xl shadow-ios">
+                        <h3 class="font-semibold text-lg mb-2 flex items-center gap-2"><i class='bx bx-image text-gray-400'></i> Images</h3>
+                        <div class="file-upload-box group" id="uploadBox">
+                            <div class="w-12 h-12 rounded-full bg-blue-50 text-apple-blue flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition">
+                                <i class='bx bx-cloud-upload text-2xl'></i>
+                            </div>
+                            <p class="text-sm font-semibold text-apple-dark">Tap to add images</p>
+                            <p class="text-xs text-gray-400 mt-1">Up to 20 photos allowed</p>
+                            <input type="file" id="fileInput" multiple accept="image/*" class="hidden">
+                        </div>
+                        <div id="previewArea" class="thumb-grid"></div>
+                        <div id="fileCount" class="text-xs text-gray-400 mt-2 text-center hidden">0 images selected (Drag to reorder)</div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="ios-btn bg-apple-dark text-white w-full h-14 text-lg shadow-lg hover:shadow-xl hover:-translate-y-0.5">
+                        Upload Vehicle
+                    </button>
+                </form>
+            </div>
+
+            <!-- VIEW: MANAGE -->
+            <div id="view-manage" class="hidden space-y-6 fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold">Inventory</h1>
+                        <p class="text-gray-500 text-sm mt-1">Manage your listings.</p>
+                    </div>
+                    <button id="refreshBtn" class="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 active:scale-90 transition">
+                        <i class='bx bx-refresh text-xl text-apple-dark'></i>
+                    </button>
+                </div>
+
+                <!-- List Container -->
+                <div id="inventory-list" class="space-y-4 pb-20">
+                    <div class="text-center py-20 text-gray-400">Loading inventory...</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- EDIT POPUP MODAL -->
+        <div id="editModal" class="modal-overlay">
+            <div class="modal-content relative flex flex-col max-h-[90vh]">
+                <!-- Header -->
+                <div class="sticky top-0 bg-white/90 backdrop-blur-md border-b border-gray-100 px-6 py-4 flex justify-between items-center z-10">
+                    <h2 class="text-xl font-bold">Edit Vehicle</h2>
+                    <button id="closeEditBtn" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition">
+                        <i class='bx bx-x text-xl'></i>
+                    </button>
+                </div>
+
+                <!-- Scrollable Body -->
+                <div class="p-6 overflow-y-auto">
+                    <form id="editForm" class="space-y-6">
+                        <input type="hidden" name="id" id="editId">
+                        
+                        <div class="space-y-4">
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Info</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="text" name="brand" placeholder="Brand" class="ios-input" required>
+                                <input type="text" name="model" placeholder="Model" class="ios-input" required>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="number" name="year" placeholder="Year" class="ios-input" required>
+                                <input type="text" name="price" placeholder="Price" class="ios-input">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <select name="condition" class="ios-input">
+                                    <option value="New">New</option>
+                                    <option value="Used">Used</option>
+                                </select>
+                                <select name="availability" class="ios-input">
+                                    <option value="Available">Available</option>
+                                    <option value="Sold">Sold</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Japan Auction">Japan Auction</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Specs</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="text" name="grade" placeholder="Grade" class="ios-input">
+                                <input type="text" name="type" placeholder="Type" class="ios-input">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="number" name="mileage" placeholder="Mileage" class="ios-input">
+                                <input type="text" name="engine" placeholder="Engine" class="ios-input">
+                            </div>
+                            <div class="grid grid-cols-3 gap-4">
+                                <select name="fuel" class="ios-input">
+                                    <option value="Petrol">Petrol</option>
+                                    <option value="Diesel">Diesel</option>
+                                    <option value="Hybrid">Hybrid</option>
+                                    <option value="Electric">Electric</option>
+                                </select>
+                                <select name="transmission" class="ios-input">
+                                    <option value="Automatic">Automatic</option>
+                                    <option value="Manual">Manual</option>
+                                    <option value="Tiptronic">Tiptronic</option>
+                                </select>
+                                <input type="text" name="color" placeholder="Color" class="ios-input">
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Details</label>
+                            <input type="text" name="location" placeholder="Location" class="ios-input">
+                            <textarea name="description" placeholder="Description" class="ios-input h-24 resize-none"></textarea>
+                        </div>
+
+                        <div class="space-y-4">
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Images</label>
+                            <div class="p-4 bg-blue-50 rounded-xl text-sm text-blue-700 mb-4 flex items-start gap-2">
+                                <i class='bx bx-info-circle text-lg mt-0.5'></i>
+                                <span>To keep existing images, do not upload new ones. Selecting new files will replace all current images below.</span>
+                            </div>
+                            
+                            <!-- Existing / New images container -->
+                            <div id="editImagePreview" class="thumb-grid mb-4"></div>
+
+                            <div class="file-upload-box py-6" id="editUploadBox">
+                                <span class="text-sm font-semibold text-apple-blue">Click to add/replace images</span>
+                                <input type="file" id="editFileInput" multiple accept="image/*" class="hidden">
+                            </div>
+                            <div id="editFileCount" class="text-xs text-center text-gray-400 hidden">0 new files selected (Drag to reorder)</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="sticky bottom-0 bg-white border-t border-gray-100 px-6 py-4 flex gap-4 z-10">
+                    <button id="cancelModalBtn" class="flex-1 ios-btn bg-gray-100 hover:bg-gray-200 text-gray-600">Cancel</button>
+                    <button id="saveChangesBtn" class="flex-1 ios-btn bg-apple-dark text-white hover:bg-black shadow-lg">Save Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="modal-overlay">
+            <div class="bg-white p-8 rounded-3xl text-center shadow-2xl max-w-xs transform scale-100 transition-transform">
+                <div class="loader-dark border-gray-200 border-t-apple-blue w-10 h-10 mx-auto mb-4"></div>
+                <h3 class="font-bold text-lg mb-1">Working...</h3>
+                <p class="text-sm text-gray-500">Please do not close this page.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // ============================================
+            // DRAG AND DROP INITIALIZATION (SORTABLE.JS)
+            // ============================================
+            Sortable.create(document.getElementById('previewArea'), {
+                animation: 150,
+                ghostClass: 'sortable-ghost'
+            });
+            Sortable.create(document.getElementById('editImagePreview'), {
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                filter: '.un-sortable', // Prevent dragging existing URLs if untouched
+                preventOnFilter: false
+            });
+
+            // ============================================
+            // CLIENT SIDE IMAGE COMPRESSION SCRIPT 
+            // Ensures payloads never hit Google's 50MB limit
+            // ============================================
+            function compressImage(file, maxSize = 1200) {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            let width = img.width;
+                            let height = img.height;
+                            
+                            if (width > height && width > maxSize) {
+                                height *= maxSize / width;
+                                width = maxSize;
+                            } else if (height > maxSize) {
+                                width *= maxSize / height;
+                                height = maxSize;
+                            }
+                            
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+                            // Compress to 80% JPEG quality
+                            resolve(canvas.toDataURL('image/jpeg', 0.8));
+                        };
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // ============================================
+            // AUTHENTICATION LOGIC
+            // ============================================
+            const CORRECT_PASS = "AX2026";
+            const loginOverlay = document.getElementById('loginOverlay');
+            const loginForm = document.getElementById('loginForm');
+            const passInput = document.getElementById('passwordInput');
+            const loginError = document.getElementById('loginError');
+            const appContent = document.getElementById('appContent');
+
+            // 1. Check Session on Load
+            if(sessionStorage.getItem('autoxo_auth') === 'true') {
+                loginOverlay.style.display = 'none'; // Instant hide
+                appContent.classList.remove('opacity-0');
+            }
+
+            // 2. Handle Login Submit
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if(passInput.value === CORRECT_PASS) {
+                    sessionStorage.setItem('autoxo_auth', 'true');
+                    loginOverlay.classList.add('hidden-auth');
+                    loginOverlay.querySelector('div').classList.add('scale-95', 'opacity-0');
+                    
+                    setTimeout(() => {
+                        loginOverlay.style.display = 'none';
+                        appContent.classList.remove('opacity-0');
+                    }, 400);
+                } else {
+                    loginError.classList.remove('opacity-0');
+                    passInput.classList.add('error');
+                    passInput.value = '';
+                    
+                    passInput.style.transform = "translateX(5px)";
+                    setTimeout(() => passInput.style.transform = "translateX(-5px)", 50);
+                    setTimeout(() => passInput.style.transform = "translateX(5px)", 100);
+                    setTimeout(() => passInput.style.transform = "translateX(0)", 150);
+
+                    setTimeout(() => {
+                        passInput.classList.remove('error');
+                    }, 2000);
+                }
+            });
+
+            passInput.addEventListener('input', () => {
+                loginError.classList.add('opacity-0');
+                passInput.classList.remove('error');
+            });
+
+            // ============================================
+            // APP LOGIC
+            // ============================================
+            // Dictionaries to map specific preview DIVs to their native file objects
+            let addFileMap = {}; 
+            let editFileMap = {};
+            let inventoryData = [];
+
+            const addForm = document.getElementById('addForm');
+            const fileInput = document.getElementById('fileInput');
+            const editFileInput = document.getElementById('editFileInput');
+            const uploadBox = document.getElementById('uploadBox');
+            const editUploadBox = document.getElementById('editUploadBox');
+            const editModal = document.getElementById('editModal');
+            
+            document.getElementById('tab-add').addEventListener('click', () => switchTab('add'));
+            document.getElementById('tab-manage').addEventListener('click', () => switchTab('manage'));
+            document.getElementById('refreshBtn').addEventListener('click', loadInventory);
+            
+            const cancelEditBtn = document.getElementById('cancelEditBtn');
+            if(cancelEditBtn) cancelEditBtn.addEventListener('click', resetForm);
+            
+            document.getElementById('closeEditBtn').addEventListener('click', closeEditModal);
+            document.getElementById('cancelModalBtn').addEventListener('click', closeEditModal);
+            document.getElementById('saveChangesBtn').addEventListener('click', submitEdit);
+            
+            uploadBox.addEventListener('click', () => fileInput.click());
+            editUploadBox.addEventListener('click', () => editFileInput.click());
+            
+            fileInput.addEventListener('change', (e) => handleFileSelect(e, 'add'));
+            editFileInput.addEventListener('change', (e) => handleFileSelect(e, 'edit'));
+
+            function switchTab(tab) {
+                document.getElementById('view-add').classList.toggle('hidden', tab !== 'add');
+                document.getElementById('view-manage').classList.toggle('hidden', tab !== 'manage');
+                
+                document.getElementById('tab-add').className = tab === 'add' ? 'tab-btn active text-sm font-semibold' : 'tab-btn text-sm font-semibold';
+                document.getElementById('tab-manage').className = tab === 'manage' ? 'tab-btn active text-sm font-semibold' : 'tab-btn text-sm font-semibold';
+
+                if(tab === 'manage') loadInventory();
+            }
+
+            function handleFileSelect(event, mode) {
+                const files = Array.from(event.target.files);
+                if (files.length === 0) return;
+                
+                const previewId = mode === 'add' ? 'previewArea' : 'editImagePreview';
+                const container = document.getElementById(previewId);
+                
+                // If editing and this is the FIRST time uploading new files, wipe the old existing URLs
+                if (mode === 'edit' && !container.dataset.modified) {
+                    container.innerHTML = "";
+                    container.dataset.modified = "true";
+                    editFileMap = {}; // Reset map entirely
+                }
+
+                files.forEach(file => {
+                    // Create unique ID for mapping
+                    const uniqueId = 'img_' + Math.random().toString(36).substr(2, 9);
+                    if(mode === 'add') addFileMap[uniqueId] = file;
+                    else editFileMap[uniqueId] = file;
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const div = document.createElement('div');
+                        div.className = "thumb-wrapper group animate-pulse";
+                        div.dataset.id = uniqueId;
+                        
+                        div.innerHTML = `
+                            <img src="${e.target.result}" class="w-full h-full object-cover rounded-xl shadow-sm">
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex items-center justify-center pointer-events-none">
+                                <i class='bx bx-move text-white text-3xl'></i>
+                            </div>
+                            <button type="button" class="remove-img-btn absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center shadow-md hover:bg-red-600 hover:scale-110 transition-transform z-10">
+                                <i class='bx bx-x text-sm'></i>
+                            </button>
+                        `;
+                        
+                        setTimeout(() => div.classList.remove('animate-pulse'), 300);
+                        container.appendChild(div);
+                        updateFileCount(mode);
+                    };
+                    reader.readAsDataURL(file);
+                });
+                
+                // Clear input so same files can be selected again if needed
+                event.target.value = "";
+            }
+
+            // Remove Individual Images dynamically
+            document.getElementById('previewArea').addEventListener('click', function(e) {
+                const btn = e.target.closest('.remove-img-btn');
+                if(btn) {
+                    btn.closest('.thumb-wrapper').remove();
+                    updateFileCount('add');
+                }
+            });
+
+            document.getElementById('editImagePreview').addEventListener('click', function(e) {
+                const btn = e.target.closest('.remove-img-btn');
+                if(btn) {
+                    btn.closest('.thumb-wrapper').remove();
+                    updateFileCount('edit');
+                }
+            });
+
+            function updateFileCount(mode) {
+                const previewId = mode === 'add' ? 'previewArea' : 'editImagePreview';
+                const countId = mode === 'add' ? 'fileCount' : 'editFileCount';
+                const countEl = document.getElementById(countId);
+                const container = document.getElementById(previewId);
+                
+                const count = container.children.length;
+                if(countEl) {
+                    if(count > 0) {
+                        countEl.textContent = `${count} files selected (Drag to reorder)`;
+                        countEl.classList.remove('hidden');
+                    } else {
+                        countEl.classList.add('hidden');
+                    }
+                }
+            }
+
+            addForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Get the final visual order directly from the DOM before submitting
+                const container = document.getElementById('previewArea');
+                const orderedFiles = Array.from(container.children)
+                                          .map(child => addFileMap[child.dataset.id])
+                                          .filter(Boolean); // Clean any undefined
+                                          
+                if (orderedFiles.length === 0) return alert("Please upload at least one image.");
+
+                await processSubmission('create', new FormData(e.target), orderedFiles);
+            });
+
+            function loadInventory() {
+                const list = document.getElementById('inventory-list');
+                list.innerHTML = '<div class="text-center py-20"><div class="loader-dark border-gray-200 border-t-apple-blue w-8 h-8 mx-auto mb-3"></div><p class="text-gray-400 text-sm">Syncing inventory...</p></div>';
+
+                fetch(`${DEPLOY_URL}?action=read`)
+                .then(res => res.json())
+                .then(json => {
+                    if(json.status === 'success') {
+                        inventoryData = json.data;
+                        if(!inventoryData || inventoryData.length === 0) {
+                            list.innerHTML = '<div class="text-center py-20 text-gray-400">Inventory is empty.</div>';
+                            return;
+                        }
+                        renderInventory(inventoryData);
+                    } else {
+                        list.innerHTML = '<div class="text-center py-20 text-red-500">Error loading data.</div>';
+                    }
+                })
+                .catch(() => list.innerHTML = '<div class="text-center py-20 text-red-500">Connection Failed.</div>');
+            }
+
+            function renderInventory(data) {
+                const list = document.getElementById('inventory-list');
+                list.innerHTML = data.map(car => `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:shadow-md transition-all manage-card" data-id="${car.id}">
+                        <div class="flex items-center gap-4 w-full">
+                            <div class="w-20 h-16 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0">
+                                <img src="${car.image1 || ''}" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/100?text=Error'">
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-apple-dark truncate pr-4">${car.brand} ${car.model}</h4>
+                                <p class="text-xs text-gray-500 font-medium">${car.year} • ${car.price ? 'Rs '+car.price : 'Contact'}</p>
+                                <span class="inline-block px-2 py-0.5 mt-1 text-[10px] font-bold rounded-md ${car.availability === 'Sold' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}">${car.availability}</span>
+                            </div>
+                        </div>
+                        <div class="manage-card-actions flex gap-2 flex-shrink-0">
+                            <button class="edit-btn px-4 py-2 rounded-full bg-gray-50 text-gray-600 text-sm font-semibold hover:bg-blue-50 hover:text-blue-600 transition shadow-sm">
+                                Edit
+                            </button>
+                            <button class="delete-btn px-4 py-2 rounded-full bg-red-50 text-red-600 text-sm font-semibold hover:bg-red-100 transition shadow-sm">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                list.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.closest('.manage-card').dataset.id;
+                        openEditModal(id);
+                    });
+                });
+                
+                list.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.closest('.manage-card').dataset.id;
+                        deleteCar(id);
+                    });
+                });
+            }
+
+            function openEditModal(id) {
+                const car = inventoryData.find(c => c.id.toString() === id.toString());
+                if(!car) return;
+
+                const form = document.getElementById('editForm');
+                document.getElementById('editId').value = car.id;
+                
+                ['brand','model','year','price','condition','availability','grade','type','mileage','engine','fuel','transmission','color','location','description'].forEach(field => {
+                    if(form.elements[field]) form.elements[field].value = car[field] || '';
+                });
+
+                const prev = document.getElementById('editImagePreview');
+                delete prev.dataset.modified; // Reset the modified flag 
+
+                // Display existing URLs. These do not get mapped for drag/drop natively unless overwritten with new uploads.
+                prev.innerHTML = car.images ? car.images.map(url => `
+                    <div class="thumb-wrapper un-sortable opacity-80" style="cursor: default">
+                        <img src="${url}" referrerpolicy="no-referrer" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'">
+                    </div>
+                `).join('') : '<p class="text-xs text-gray-400 col-span-3">No images uploaded</p>';
+                
+                editFileMap = {}; // Reset the file map for new inputs
+                document.getElementById('editFileCount').classList.add('hidden');
+                editModal.classList.add('active');
+            }
+
+            function closeEditModal() {
+                editModal.classList.remove('active');
+            }
+
+            function submitEdit() {
+                const form = document.getElementById('editForm');
+                const formData = new FormData(form);
+                
+                let orderedFiles = [];
+                const container = document.getElementById('editImagePreview');
+                
+                // Only process order if new files were selected (which tags the container as modified)
+                if(container.dataset.modified) {
+                    orderedFiles = Array.from(container.children)
+                                        .map(child => editFileMap[child.dataset.id])
+                                        .filter(Boolean);
+                }
+
+                processSubmission('update', formData, orderedFiles);
+            }
+
+            function resetForm() {
+                const addForm = document.getElementById('addForm');
+                if(addForm) addForm.reset();
+                addFileMap = {};
+                const preview = document.getElementById('previewArea');
+                if(preview) preview.innerHTML = "";
+                const fileCount = document.getElementById('fileCount');
+                if(fileCount) fileCount.classList.add('hidden');
+                const cancelBtn = document.getElementById('cancelEditBtn');
+                if(cancelBtn) cancelBtn.classList.add('hidden');
+            }
+
+            async function processSubmission(action, formData, files) {
+                if (!DEPLOY_URL.includes("script.google.com")) {
+                    alert("Please set your DEPLOY_URL at the top of the admin.html file.");
+                    return;
+                }
+
+                document.getElementById('loadingOverlay').classList.add('active');
+                
+                let processedImages = [];
+                if(files && files.length > 0) {
+                    // Compress images before sending to Google Apps Script
+                    processedImages = await Promise.all(files.map(file => {
+                        return new Promise(async (resolve) => {
+                            const base64Data = await compressImage(file, 1200);
+                            resolve({
+                                name: file.name,
+                                mimeType: 'image/jpeg',
+                                data: base64Data
+                            });
+                        });
+                    }));
+                }
+
+                // Format description for Google Sheet storage
+                const rawDesc = formData.get('description');
+                const formattedDesc = rawDesc ? rawDesc.replace(/\n/g, '    ') : '';
+
+                const payload = {
+                    action: action,
+                    id: formData.get('id'),
+                    images: processedImages,
+                    brand: formData.get('brand'),
+                    model: formData.get('model'),
+                    year: formData.get('year'),
+                    price: formData.get('price'),
+                    condition: formData.get('condition'),
+                    availability: formData.get('availability'),
+                    grade: formData.get('grade'),
+                    type: formData.get('type'),
+                    mileage: formData.get('mileage'),
+                    engine: formData.get('engine'),
+                    fuel: formData.get('fuel'),
+                    transmission: formData.get('transmission'),
+                    color: formData.get('color'),
+                    location: formData.get('location'),
+                    description: formattedDesc 
+                };
+
+                try {
+                    const res = await fetch(DEPLOY_URL, {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    const text = await res.text();
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {
+                        data = { status: "unknown", message: "Request completed. Check inventory." };
+                    }
+                    
+                    document.getElementById('loadingOverlay').classList.remove('active');
+                    
+                    if(data.status === 'success' || text.includes("success")) {
+                        showNotification(action === 'create' ? 'Added Successfully' : 'Updated Successfully');
+                        if(action === 'create') {
+                            resetForm();
+                        } else {
+                            closeEditModal();
+                            loadInventory(); 
+                        }
+                    } else {
+                        alert('Notice: ' + (data.message || "Operation completed"));
+                    }
+                } catch(e) {
+                    console.error(e);
+                    document.getElementById('loadingOverlay').classList.remove('active');
+                    alert('Connection Error. Check console.');
+                }
+            }
+
+            function deleteCar(id) {
+                if(!confirm("Delete this vehicle?")) return;
+                
+                document.getElementById('loadingOverlay').classList.add('active');
+                
+                fetch(DEPLOY_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: "delete", id: id })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('loadingOverlay').classList.remove('active');
+                    if(data.status === 'success') {
+                        showNotification('Deleted');
+                        loadInventory();
+                    } else {
+                        alert('Failed to delete');
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('loadingOverlay').classList.remove('active');
+                    alert('Network Error');
+                });
+            }
+
+            function showNotification(msg) {
+                const el = document.getElementById('notification');
+                document.getElementById('notif-msg').innerText = msg;
+                el.classList.remove('translate-x-[150%]');
+                setTimeout(() => el.classList.add('translate-x-[150%]'), 3000);
+            }
+        });
+    </script>
+</body>
+</html>
