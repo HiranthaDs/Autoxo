@@ -175,6 +175,7 @@
     </style>
     <script defer src="december-snow.js"></script>
     <noscript><style>#loading-screen { display: none }</style></noscript>
+    <script src="sheet-photo.js"></script>
 </head>
 <body class="antialiased selection:bg-brand-red selection:text-white">
 
@@ -640,18 +641,11 @@
             return `Rs ${parseInt(cleanPrice).toLocaleString()}`;
         }
 
-        function transformDriveLink(url) {
-            if (!url) return '';
-            let id = url.match(/id=([^&]+)/)?.[1] || url.match(/\/d\/([^/]+)/)?.[1];
-            return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w800` : url;
-        }
 
         const generateSlug = Catalog.slug;
 
 
         function createCard(car) {
-            const rawImg = car.image1 || '';
-            const img = rawImg ? transformDriveLink(rawImg) : 'https://placehold.co/600x450/f1f5f9/94a3b8?text=AUTOXO';
             const priceDisplay = getPriceDisplay(car.price);
             const isContactUs = priceDisplay === "Contact us for details";
             const slug = generateSlug(car);
@@ -726,7 +720,7 @@
                 <!-- MOBILE VIEW (Horizontal List Item) -->
                 <a class="md:hidden flex p-3.5 bg-white rounded-xl shadow-sm border border-gray-100 relative cursor-pointer active:bg-gray-50 transition-colors" href="${url}">
                     <div class="w-28 h-28 flex-shrink-0">
-                        <img alt="${car.brand} ${car.model}" class="w-full h-full object-cover rounded-lg shadow-sm ${imgFilterClass}" src="${img}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x450/f1f5f9/94a3b8?text=AUTOXO'"/>
+                        <img alt="${car.brand} ${car.model}" class="w-full h-full object-cover rounded-lg shadow-sm ${imgFilterClass}" ${SheetPhoto.attributes(car.image1)} loading="lazy"/>
                     </div>
                     <div class="ml-3.5 flex-grow flex flex-col justify-between">
                         <div>
@@ -749,7 +743,7 @@
                     <div class="relative w-[40%] h-auto min-h-[190px] overflow-hidden bg-slate-100 shrink-0 border-r border-slate-100">
                         ${deskStatusBadgeContent}
                         ${deskNewBadgeHTML}
-                        <img src="${img}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 z-0 ${imgFilterClass}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x450/f1f5f9/94a3b8?text=AUTOXO'">
+                        <img alt="Listing photo" ${SheetPhoto.attributes(car.image1)} class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 z-0 ${imgFilterClass}" loading="lazy">
                         <div class="absolute inset-0 bg-gradient-to-r from-transparent to-black/5 z-10 pointer-events-none opacity-50"></div>
                     </div>
                     
@@ -801,7 +795,7 @@
                         : `${priceDisplay}`;
                         
                     return `<a href="car-details.html?car=${slug}" class="flex items-center gap-3 p-3 hover:bg-slate-50 transition border-b border-slate-100 last:border-0">
-                                <img src="${transformDriveLink(c.image1)}" class="w-12 h-10 object-cover rounded bg-slate-200" onerror="this.onerror=null;this.src='https://placehold.co/100?text=L'">
+                                <img alt="Listing photo" ${SheetPhoto.attributes(c.image1)} class="w-12 h-10 object-cover rounded bg-slate-200">
                                 <div>
                                     <div class="font-bold text-sm text-slate-900 uppercase font-accent">${c.brand} ${c.model}</div>
                                     <div class="text-[11px] text-slate-500 font-bold">${c.year} • ${popupPriceHTML}</div>

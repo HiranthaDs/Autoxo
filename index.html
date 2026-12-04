@@ -447,6 +447,7 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
     </style>
     <script defer src="december-snow.js"></script>
+    <script src="sheet-photo.js"></script>
 </head>
 <body class="antialiased selection:bg-brand-red selection:text-white">
 
@@ -1221,18 +1222,11 @@
             return `Rs ${parseInt(cleanPrice).toLocaleString()}`;
         }
 
-        function transformDriveLink(url) {
-            if (!url) return '';
-            let id = url.match(/id=([^&]+)/)?.[1] || url.match(/\/d\/([^/]+)/)?.[1];
-            return id ? `https://lh3.googleusercontent.com/d/${id}` : url;
-        }
 
         const generateSlug = Catalog.slug;
 
 
         function createCard(car, index) {
-            const rawImg = car.image1 || '';
-            const img = rawImg ? transformDriveLink(rawImg) : 'https://placehold.co/600x400/1A1A1A/FFFFFF?text=No+Image';
             const priceDisplay = getPriceDisplay(car.price);
             const slug = generateSlug(car);
             const url = `car-details.html?car=${slug}`;
@@ -1283,7 +1277,7 @@
                 <!-- MOBILE VIEW (List Item) -->
                 <a class="md:hidden flex p-3.5 bg-white rounded-xl shadow-sm border border-gray-100 relative cursor-pointer active:bg-gray-50 transition-colors" href="${url}">
                     <div class="w-28 h-28 flex-shrink-0">
-                        <img alt="${car.brand} ${car.model}" class="w-full h-full object-cover rounded-lg shadow-sm" src="${img}" loading="lazy"/>
+                        <img alt="${car.brand} ${car.model}" class="w-full h-full object-cover rounded-lg shadow-sm" ${SheetPhoto.attributes(car.image1)} loading="lazy"/>
                     </div>
                     <div class="ml-3.5 flex-grow flex flex-col justify-between">
                         <div>
@@ -1302,7 +1296,7 @@
                 <!-- DESKTOP VIEW -->
                 <a class="hidden md:flex listing-card group h-full min-h-[160px]" href="${url}">
                     <div class="card-img-container bg-gray-900 border-r border-white/5 relative">
-                        <img src="${img}" referrerpolicy="no-referrer" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1C1C1E/FFFFFF?text=AUTOXO'">
+                        <img alt="Listing photo" ${SheetPhoto.attributes(car.image1)} loading="lazy">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-50"></div>
                     </div>
                     <div class="flex-1 p-3 flex flex-col justify-between relative bg-[#1C1C1E]">
@@ -1355,14 +1349,14 @@
                 const title = item['Title'] || item['TITLE'] || '';
                 if (!rawUrl) return;
 
-                const displayUrl = transformDriveLink(rawUrl);
+                const displayUrl = rawUrl;
                 const safeTitle = title.replace(/'/g, "\\'").replace(/"/g, "&quot;");
 
                 html += `
                 <li class="splide__slide">
-                    <div class="customer-card group" onclick="openCustomerLightbox('${displayUrl}', '${safeTitle}')">
+                    <div class="customer-card group" onclick="openCustomerLightbox(this.querySelector('img').dataset.sheetPhoto, '${safeTitle}')">
                         <div class="customer-img-wrapper">
-                            <img src="${displayUrl}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='https://placehold.co/400x500/1a1a24/ffffff?text=Delivery'">
+                            <img alt="Listing photo" ${SheetPhoto.attributes(displayUrl)} loading="lazy">
                             <div class="customer-overlay">
                                 <h4 class="text-white font-black font-accent text-xs md:text-lg leading-tight uppercase tracking-wide drop-shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300 truncate w-full">${title}</h4>
                                 <div class="w-8 h-1 bg-brand-red mt-2 rounded-full transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
@@ -1402,7 +1396,7 @@
             const img = document.getElementById('lightboxCustomerImg');
             const titleEl = document.getElementById('lightboxCustomerTitle');
             
-            img.src = url;
+            SheetPhoto.set(img, url);
             titleEl.innerText = title;
             
             modal.classList.remove('invisible', 'opacity-0');
@@ -1712,7 +1706,7 @@
                         const slug = generateSlug(c);
                         if(!slug || slug.trim() === '') return '';
                         return `<a href="car-details.html?car=${slug}" class="flex items-center gap-3 p-3 hover:bg-gray-50 transition border-b border-gray-100 last:border-0">
-                                    <img src="${transformDriveLink(c.image1)}" class="w-12 h-10 object-cover rounded bg-gray-200" onerror="this.onerror=null;this.src='https://placehold.co/100?text=L'">
+                                    <img alt="Listing photo" ${SheetPhoto.attributes(c.image1)} class="w-12 h-10 object-cover rounded bg-gray-200">
                                     <div>
                                         <div class="font-bold text-sm text-black uppercase font-accent">${c.brand} ${c.model}</div>
                                         <div class="text-[11px] text-gray-500 font-bold">${c.year} • ${getPriceDisplay(c.price)}</div>

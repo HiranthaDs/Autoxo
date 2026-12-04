@@ -246,6 +246,7 @@
         .footer-col ul li a:hover { color: var(--brand-red); }
     </style>
     <script defer src="december-snow.js"></script>
+    <script src="sheet-photo.js"></script>
 </head>
 <body class="antialiased selection:bg-brand-red selection:text-white">
 
@@ -621,20 +622,6 @@
             }
         }
 
-        // --- Image Link Transformer ---
-        function transformDriveLink(url) {
-            if (!url) return '';
-            let id = '';
-            if (url.includes('id=')) {
-                id = url.split('id=')[1].split('&')[0];
-            } else if (url.includes('/d/')) {
-                id = url.split('/d/')[1].split('/')[0];
-            }
-            if (id) {
-                return `https://drive.google.com/thumbnail?id=${id}&sz=w1600`; // Increased resolution for premium feel
-            }
-            return url;
-        }
 
         // --- Render UI ---
         function loadCar(car) {
@@ -675,7 +662,7 @@
             };
             if (car.fuel_type) vehicle.fuelType = car.fuel_type;
             if (car.transmission) vehicle.vehicleTransmission = car.transmission;
-            if (car.image1) vehicle.image = transformDriveLink(car.image1);
+            if (car.image1) vehicle.image = SheetPhoto.first(car.image1);
             const price = Number((car.price || '').replace(/,/g, ''));
             if (Number.isFinite(price) && price > 0) {
                 vehicle.offers = {'@type': 'Offer', price, priceCurrency: 'LKR', url,
@@ -807,9 +794,6 @@
                     potentialImages.push(car[`image${i}`]);
                 }
             }
-            if(potentialImages.length === 0) {
-                potentialImages.push('https://placehold.co/1600x1000/F1F5F9/94A3B8?text=No+Image+Available');
-            }
             
             images = potentialImages;
             updateMainImage(0);
@@ -819,7 +803,7 @@
             if(thumbContainer) {
                 thumbContainer.innerHTML = images.map((img, i) => `
                     <div class="gallery-thumb w-24 h-16 sm:w-28 sm:h-20 flex-shrink-0 overflow-hidden relative" onclick="updateMainImage(${i})" id="thumb-${i}">
-                        <img src="${transformDriveLink(img)}" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+                        <img alt="Listing photo" ${SheetPhoto.attributes(img)} class="w-full h-full object-cover">
                     </div>
                 `).join('');
             }
@@ -829,7 +813,7 @@
             if(fsTrack) {
                 fsTrack.innerHTML = images.map(img => `
                     <div class="modal-slide p-4 md:p-10 flex-shrink-0 w-full h-full flex items-center justify-center">
-                        <img src="${transformDriveLink(img)}" referrerpolicy="no-referrer" class="max-w-full max-h-full object-contain rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.8)]">
+                        <img alt="Listing photo"  class="max-w-full max-h-full object-contain rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.8)]">
                     </div>
                 `).join('');
             }
@@ -842,7 +826,8 @@
                 mainImg.style.opacity = '0.3';
                 mainImg.style.transform = 'scale(0.98)';
                 setTimeout(() => {
-                    mainImg.src = transformDriveLink(images[index]);
+                    if (currentIndex !== index) return;
+                    SheetPhoto.set(mainImg, images[index]);
                     mainImg.style.opacity = '1';
                     mainImg.style.transform = 'scale(1)';
                 }, 200);
@@ -916,6 +901,7 @@
         }
 
         function openFullscreen() {
+            if (!images.length) return;
             if(fsModal) {
                 fsModal.classList.add('active');
                 document.body.style.overflow = 'hidden';
@@ -938,7 +924,10 @@
         }
 
         function updateFullscreenSlide() {
-            if(fsTrack) fsTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
+            if (!fsTrack) return;
+            const photo = fsTrack.children[currentIndex]?.querySelector('img');
+            if (photo && photo.dataset.sheetPhoto !== images[currentIndex]) SheetPhoto.set(photo, images[currentIndex]);
+            fsTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
         }
 
         // Keyboard Navigation

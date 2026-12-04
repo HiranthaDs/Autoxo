@@ -116,6 +116,7 @@
     <script defer src="sheet-data.js"></script>
     <script defer src="catalog.js"></script>
     <script defer src="admin-inventory.js"></script>
+    <script src="sheet-photo.js"></script>
 </head>
 <body class="pb-24 overflow-x-hidden">
 
@@ -654,7 +655,7 @@
                     <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:shadow-md transition-all manage-card" data-id="${car.id}">
                         <div class="flex items-center gap-4 w-full">
                             <div class="w-20 h-16 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0">
-                                <img src="${car.image1 || ''}" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/100?text=Error'">
+                                <img alt="Listing photo" ${SheetPhoto.attributes(car.image1)} class="w-full h-full object-cover">
                             </div>
                             <div class="min-w-0">
                                 <h4 class="font-bold text-apple-dark truncate pr-4">${car.brand} ${car.model}</h4>
@@ -712,7 +713,7 @@
                 // Display existing URLs. These do not get mapped for drag/drop natively unless overwritten with new uploads.
                 prev.innerHTML = car.images ? car.images.map(url => `
                     <div class="thumb-wrapper un-sortable opacity-80" style="cursor: default">
-                        <img src="${url}" referrerpolicy="no-referrer" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'">
+                        <img alt="Listing photo" ${SheetPhoto.attributes(url)} class="w-full h-full object-cover rounded-xl">
                     </div>
                 `).join('') : '<p class="text-xs text-gray-400 col-span-3">No images uploaded</p>';
                 

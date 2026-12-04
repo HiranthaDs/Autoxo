@@ -691,6 +691,7 @@
         }
     </style>
     <script defer src="december-snow.js"></script>
+    <script src="sheet-photo.js"></script>
 </head>
 <body class="antialiased selection:bg-brand-red selection:text-white">
 
@@ -1599,11 +1600,6 @@
             return `Rs ${parseInt(cleanPrice).toLocaleString()}`;
         }
 
-        function transformDriveLink(url) {
-            if (!url) return '';
-            let id = url.match(/id=([^&]+)/)?.[1] || url.match(/\/d\/([^/]+)/)?.[1];
-            return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w800` : url;
-        }
 
         function transformDriveVideoLink(url) {
             if (!url) return '';
@@ -1616,8 +1612,6 @@
 
 
         function createCard(car, index) {
-            const rawImg = car.image1 || '';
-            const img = rawImg ? transformDriveLink(rawImg) : 'https://placehold.co/600x400/1A1A1A/FFFFFF?text=No+Image';
             const priceDisplay = getPriceDisplay(car.price);
             const slug = generateSlug(car);
             const url = `car-details.html?car=${slug}`;
@@ -1668,7 +1662,7 @@
                 <!-- MOBILE VIEW (List Item) -->
                 <a class="md:hidden flex p-3.5 bg-white rounded-xl shadow-sm border border-gray-100 relative cursor-pointer active:bg-gray-50 transition-colors" href="${url}">
                     <div class="w-28 h-28 flex-shrink-0">
-                        <img alt="${car.brand} ${car.model}" class="w-full h-full object-cover rounded-lg shadow-sm" src="${img}" loading="lazy"/>
+                        <img alt="${car.brand} ${car.model}" class="w-full h-full object-cover rounded-lg shadow-sm" ${SheetPhoto.attributes(car.image1)} loading="lazy"/>
                     </div>
                     <div class="ml-3.5 flex-grow flex flex-col justify-between">
                         <div>
@@ -1687,7 +1681,7 @@
                 <!-- DESKTOP VIEW -->
                 <a class="hidden md:flex listing-card group h-full min-h-[160px]" href="${url}">
                     <div class="card-img-container bg-gray-900 border-r border-white/5 relative">
-                        <img src="${img}" referrerpolicy="no-referrer" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1C1C1E/FFFFFF?text=AUTOXO'">
+                        <img alt="Listing photo" ${SheetPhoto.attributes(car.image1)} loading="lazy">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-50"></div>
                     </div>
                     <div class="flex-1 p-3 flex flex-col justify-between relative bg-[#1C1C1E]">
@@ -1743,7 +1737,7 @@
                         const slug = generateSlug(c);
                         if(!slug || slug.trim() === '') return '';
                         return `<a href="car-details.html?car=${slug}" class="flex items-center gap-3 p-3 hover:bg-gray-50 transition border-b border-gray-100 last:border-0">
-                                    <img src="${transformDriveLink(c.image1)}" class="w-12 h-10 object-cover rounded bg-gray-200" onerror="this.onerror=null;this.src='https://placehold.co/100?text=L'">
+                                    <img alt="Listing photo" ${SheetPhoto.attributes(c.image1)} class="w-12 h-10 object-cover rounded bg-gray-200">
                                     <div>
                                         <div class="font-bold text-sm text-black uppercase font-accent">${c.brand} ${c.model}</div>
                                         <div class="text-[11px] text-gray-500 font-bold">${c.year} • ${getPriceDisplay(c.price)}</div>
@@ -1894,7 +1888,7 @@
 
                 if (isTk) {
                     if (manualThumb) {
-                        mediaContent = `<img src="${manualThumb}" class="w-full h-full object-cover absolute inset-0 z-0 transition-opacity duration-300" style="opacity: 0.85;" onerror="${genericTkFallback}"/>`;
+                        mediaContent = `<img alt="Listing photo" ${SheetPhoto.attributes(manualThumb)} class="w-full h-full object-cover absolute inset-0 z-0 transition-opacity duration-300" style="opacity: 0.85;"/>`;
                     } else if (cachedData && cachedData.thumb) {
                         mediaContent = `<img src="${cachedData.thumb}" crossorigin="anonymous" class="w-full h-full object-cover absolute inset-0 z-0 transition-opacity duration-300" style="opacity: 0.85;" onerror="${genericTkFallback}"/>`;
                         if (cachedData.id) savedTkId = cachedData.id;
@@ -1909,8 +1903,8 @@
                     if (rawUrl.toLowerCase().endsWith('.mp4') && !rawUrl.includes('drive.google.com')) {
                         mediaContent = `<video src="${rawUrl}#t=0.1" preload="metadata" autoplay loop muted playsinline class="w-full h-full object-cover absolute inset-0 z-0 transition-opacity duration-300 pointer-events-none" style="opacity: 0.85;"></video>`;
                     } else {
-                        const thumbUrl = manualThumb || transformDriveLink(rawUrl);
-                        mediaContent = `<img src="${thumbUrl}" class="w-full h-full object-cover absolute inset-0 z-0 transition-opacity duration-300" style="opacity: 0.85;" onerror="this.onerror=null;this.src='https://placehold.co/400x600/1a1a24/ffffff?text=Video'"/>`;
+                        const thumbUrl = manualThumb || rawUrl;
+                        mediaContent = `<img alt="Listing photo" ${SheetPhoto.attributes(thumbUrl)} class="w-full h-full object-cover absolute inset-0 z-0 transition-opacity duration-300" style="opacity: 0.85;"/>`;
                     }
                 }
 
