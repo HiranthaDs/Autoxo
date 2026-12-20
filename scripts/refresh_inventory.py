@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://www.autoxolk.com/"
 SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGPKKamkASSw_G9ojfqzti7LjdcdESVI1mbEXqiJ24uYvSVkPc6LpgCUfbOZixYy9gGJkvDdQHIHQ8/pub?output=csv"
 PAGES = ["", "all-vehicles.html", "aboutus.html", "contactus.html", "import-car.html",
-         "vehicle-import.html", "Seltos.html", "syros.html", "taisor.html", "tcross.html", "vezel.html"]
+         "vehicle-import.html", "Seltos.html", "syros.html", "taisor.html", "tcross.html", "vezel.html", "fronx.html"]
 
 
 def sitemap(path, urls, index=False):
